@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGP Packet Walk · Network Atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#09121f;--line:#2a3c50;--dim:#adc0d3;--fg:#eff6fd;--mint:#5de5be;--panel:#101e2d;--accent:#81bdff;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{margin:0;background:var(--base);color:var(--fg);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1460px;margin:auto;padding:22px clamp(12px,2.8vw,42px) 38px}
+h1,h2,h3,p{margin:0}h1{font-size:1.7rem;line-height:1.2;letter-spacing:-1px}h2{font-size:1.06rem;letter-spacing:-.25px}h3{font-size:1.03rem}
+button,select,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button,select{background:#192b3f;color:var(--fg);border:1px solid #35495e;border-radius:9px;min-height:44px;padding:9px 14px;font-size:.9rem;font-weight:600}
+button:hover,select:hover{background:#223950;border-color:#607d91}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #a6cdff;outline-offset:2px}
+select{appearance:none;padding-right:31px;background-image:linear-gradient(45deg,transparent 50%,#bad1e5 50%),linear-gradient(135deg,#bad1e5 50%,transparent 50%);background-position:calc(100% - 16px) center,calc(100% - 11px) center;background-size:5px 5px;background-repeat:no-repeat}
+select:hover{background-color:#23394c}
+small,.small{font-size:.8125rem;color:var(--dim)}.mono,code,pre{font-family:var(--mono)}
+header, .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}header>div{display:flex;align-items:center;gap:13px}
+header p{font-size:.9rem;color:var(--dim);margin-top:4px}
+.brand{width:45px;height:45px;border:1px solid #26594f;border-radius:13px;background:#10342f;display:grid;place-items:center}
+.prefix{text-align:right;font-size:.85rem;display:block}
+.prefix b{color:var(--mint);font:600 1rem var(--mono);display:block;margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+nav button{color:#bbcede;border-color:var(--line);background:#111e2d;padding:10px 6px;white-space:nowrap}
+nav button[aria-pressed=true]{color:var(--mint);border-color:#47b79a;background:#143c38}
+.layout,.pair{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(314px,1fr);gap:16px;align-items:start}
+.pair{grid-template-columns:1fr 1fr;align-items:stretch;margin-top:16px}
+.panel{border-radius:16px;border:1px solid var(--line);background:var(--panel);min-width:0;overflow:hidden}
+.head{padding:14px 18px;border-bottom:1px solid var(--line)}
+#plane,#stateName{color:var(--accent);font-size:.875rem;font-weight:600}
+#map{width:100%;display:block;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;background-color:#0b1625;background-image:radial-gradient(#243448 .8px,transparent .9px);background-size:16px 16px;outline-offset:-4px}
+#map text{pointer-events:none}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 16px;padding:9px 10px 12px;background:#0b1625;color:#c1d3e3;font-size:.8rem}
+.legend i{width:13px;display:inline-block;vertical-align:middle;margin-right:5px;height:3px;border-radius:2px;background:var(--key)}
+.controls{padding:14px 17px;border-top:1px solid var(--line)}
+#stepCount{font-variant-numeric:tabular-nums;font-size:.875rem;color:var(--dim);white-space:nowrap}
+.track{display:flex;align-items:center;gap:15px;margin-bottom:10px}
+input{width:100%;accent-color:var(--accent);flex:1;min-width:0;height:24px;margin:0}
+#speed{min-height:35px;padding-top:4px;padding-bottom:4px}
+.actions{display:flex;gap:8px}.actions button{white-space:nowrap}
+#next{flex:1;background:var(--mint);border-color:var(--mint);color:#042e25;font-weight:750}
+#next:hover{background:#87f2d1}
+#play{min-width:78px}
+#stepList{max-height:265px;overflow:auto;padding:0 15px 15px;display:grid;gap:6px}
+#stepList button{font-size:.875rem;font-weight:400;text-align:left;display:flex;gap:10px}
+#stepList button[aria-current=true],.pipe button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#stepList span{font: .875rem var(--mono);color:var(--dim);min-width:24px}
+.det{padding:18px}#kind{font:bold .8rem var(--mono);color:var(--accent);letter-spacing:.25px}
+#hop{font: .9rem var(--mono);color:var(--dim)}
+#title{font-size:1.3rem;letter-spacing:-.45px;line-height:1.3;margin:14px 0 8px}
+#description,#note,.info{color:#c6d6e6;font-size:1rem;line-height:1.55}
+#note{margin-top:13px;border-left:3px solid var(--accent);padding:9px 12px;background:#192b3e;border-radius:0 9px 9px 0;font-size:.92rem}
+.inspect{border-top:1px solid var(--line);padding:15px 18px}
+.label{font-size:.77rem;color:var(--dim);font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:9px}
+dl{margin:0}.field{display:grid;grid-template-columns:42% minmax(0,1fr);gap:8px;padding:7px 0;font-size:.875rem;border-top:1px solid #233549}
+.field:first-child{border:0}.field:first-child dd{color:var(--accent)}
+dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font: .875rem/1.45 var(--mono)}
+details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.91rem;padding:12px 17px;cursor:pointer;font-weight:550}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--dim);font-size:1.2rem}
+details[open]>summary:after{content:"−"}
+.info{padding:0 17px 16px}.info p+p{margin-top:12px}
+pre{background:#091524;color:#a5ecd7;padding:13px;border-radius:9px;font-size:.83rem;line-height:1.65;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#hex{word-spacing:4px}
+#fsm,.shortcuts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#fsm span{font-weight:550;font-size:.845rem;border:1px solid #354a62;border-radius:8px;padding:6px 8px;color:#b9cbe0}
+#fsm .chosen{color:var(--mint);background:#123c37;border-color:var(--mint)}
+#fsm .branch{flex-basis:100%;padding:3px 0 0;border:0;color:var(--dim);font-weight:400}
+#fsm .branch.chosen{color:#ffd180;background:none}
+#stateName{color:var(--mint)}#stateHelp{font-size:.94rem;margin:12px 0;color:#c3d4e4}
+.timers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.timers section{padding:9px;background:#0a1726;border-radius:9px}
+.timers b{display:block;font-size:.93rem;font-weight:550}
+.shortcuts{margin-top:12px}.shortcuts button{font-size:.875rem;padding:8px 11px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.875rem;line-height:1.45}
+th{font-size:.815rem;color:var(--dim);font-weight:550}td,th{padding:9px 7px}td{border-top:1px solid var(--line)}
+td code{font-size:.82rem;overflow-wrap:anywhere}
+.best{color:var(--mint);background:#113332}.gone{color:#8fa5ba}
+#routeNote{font-size:.92rem;margin:12px 0}
+#downstream{background:#0a1726;padding:12px;border-radius:8px;color:#c1d3e3;font-size:.88rem;line-height:1.8}
+#downstream strong{color:#edf4fc;font-weight:550}
+.pipe,.reference{margin-top:16px}.pipeChoices{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;padding:14px}
+.pipeChoices button{font-size:.875rem;padding:8px 4px;overflow-wrap:anywhere;min-height:55px}
+#pipeText{padding:0 17px 17px;font-size:.97rem;color:#cadae8}
+.reference details:first-child{border:0}
+footer{font-size:.8125rem;line-height:1.6;color:var(--dim);margin:16px 4px}
+@media(max-width:1120px){.pipeChoices{grid-template-columns:repeat(4,1fr)}.actions button{padding:9px 11px}}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.pair{grid-template-columns:1fr 1fr}.controls{padding:12px 14px}main{max-width:860px}nav button{font-size:.87rem}#stepList{max-height:240px}.legend{gap:6px 12px}.head{padding:12px 15px}}
+@media(max-width:745px){.pair{grid-template-columns:1fr}nav{grid-template-columns:repeat(3,1fr)}.pipeChoices{grid-template-columns:repeat(2,1fr)}.prefix{display:none}.head{gap:5px}header{margin-bottom:12px}h1{font-size:1.4rem}header p{font-size:.83rem}.brand{width:38px;height:38px}main{padding-top:12px}.panel{border-radius:13px}.actions{gap:6px}.actions button{padding:7px 9px;font-size:.875rem}#play{min-width:62px}.layout{gap:12px}#next{white-space:normal;line-height:1.2}.legend{padding:6px 6px 10px;font-size:.78rem}.controls{padding:10px}.track{margin-bottom:8px}.det,.inspect{padding:14px}nav{margin-bottom:10px}#title{margin-top:8px}td,th{padding:8px 4px}#stateName,#plane{font-size:.81rem}h2{font-size:1rem}}
+@media(max-width:510px){#reset{display:none}.head{padding:10px 12px}.actions button{padding:7px 8px}nav button{font-size:.84rem;padding:6px 3px;white-space:normal}#diagramTitle{max-width:66%}#jumpTitle{font-size:.86rem;padding:8px 12px}.legend{gap:5px 10px}header>div{gap:10px}.field{grid-template-columns:39% minmax(0,1fr)}.field dd{font-size:.83rem}.timers section{padding:7px}.timers small{font-size:.76rem}.tablewrap table{font-size:.835rem}}
+@media(max-width:355px){.brand{display:none}.actions button{padding:7px 6px}#play{min-width:49px}main{padding-left:7px;padding-right:7px}td code{font-size:.765rem}}
+.phone-hop{display:none}@media(max-width:960px){.wide-head{display:none}.phone-hop{display:inline}}
+#interfaces{display:inline-flex;align-items:center;gap:8px;background:#123037;color:var(--mint);border-color:#31645f}
+#interfaces:hover{background:#19403d}.headtools{margin-left:auto;gap:20px}
+@media(max-width:745px){header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}header .brand{display:none}#interfaces{padding:8px 10px}header p{font-size:.8rem}}
+@media(max-width:430px){#interfaces svg{display:none}header p{max-width:188px;line-height:1.35}header h1{font-size:1.26rem;letter-spacing:-.6px}header{gap:4px}}
+@media(max-width:356px){header h1{font-size:1.12rem}#interfaces{font-size:.85rem;padding:6px}}
+body:has(#plans[open]){overflow:hidden}
+#plans{margin:auto;width:min(96vw,1180px);height:96vh;height:96dvh;max-height:100%;max-width:100%;padding:0;border-radius:15px;background:var(--panel);border:1px solid #416078;color:var(--fg);overflow:hidden}
+#plans[open]{display:flex;flex-direction:column}#plans::backdrop{background:rgba(3,10,20,.84)}
+.planbar,.zoomcontrols{display:flex;align-items:center;gap:8px;padding:12px 16px}
+.planbar h2{margin-right:14px}.planbar #closePlans{margin-left:auto}
+.planbar button[aria-pressed=true]{background:#143c38;color:var(--mint);border-color:#47b79a}
+#drawing{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;background:#23394c;scrollbar-color:#5d7894 #23394c}
+#planImg{display:block;margin:auto;cursor:zoom-in;max-width:none}
+#planSummary{padding:0 16px 12px;line-height:1.45;color:#c3d6ea;font-size:.94rem}
+.zoomcontrols{justify-content:center}.zoomcontrols button{min-width:46px;padding:6px 12px}
+#savePlan{margin-left:auto;display:flex;align-items:center;min-height:44px;color:var(--mint);font-weight:600;font-size:.94rem;text-underline-offset:4px}
+#zoomValue{font:500 .9rem var(--mono);text-align:center;min-width:4ch}
+#configPick{margin-top:14px}
+#addresses td{white-space:nowrap}#addresses td code{display:block;color:#add5f9}
+#loopbackTable{margin-top:12px}#loopbackTable td:last-child{font-family:var(--mono);color:#add5f9}
+.info h3{margin:16px 0 6px;color:var(--fg)}
+@media(max-width:700px){#plans{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0}.planbar h2{display:none}.planbar,.zoomcontrols{padding:9px;gap:6px}.planbar button,.zoomcontrols button{font-size:.875rem;padding:8px}.zoomcontrols button{min-width:40px}#planSummary{font-size:.875rem;padding:0 12px 10px}#savePlan{font-size:.86rem}}
+@media(max-height:500px){#planSummary{display:none}.planbar,.zoomcontrols{padding:5px 10px}}
+.atlas-return{display:inline-flex;align-items:center;color:var(--mint);font-size:.875rem;font-weight:600;margin:0 0 12px;text-underline-offset:4px}
+.atlas-return:hover{color:#b1ffea}
+</style>
+</head>
+<body>
+<main>
+<a class="atlas-return" href="../#lab/bgp-packet-walk">Return to Network Atlas · BGP track</a>
+<header><div><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5de5be" stroke-width="1.8" fill="#10342f"><path d="M6 9L17 5L26 18L12 26ZM6 9L26 18M17 5L12 26"/><circle cx="6" cy="9" r="3.2"/><circle cx="17" cy="5" r="3.2"/><circle cx="26" cy="18" r="3.2"/><circle cx="12" cy="26" r="3.2"/></g></svg></div><div><h1>BGP Packet Lab</h1><p>5 autonomous systems · 9 routers · 2 paths</p></div></div><div class="headtools"><div class="prefix"><small>Advertised prefix</small><b>10.1.1.0/24</b></div><button type="button" id="interfaces" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="2" width="8" height="6" rx="1.3"/><rect x="1" y="16" width="8" height="6" rx="1.3"/><rect x="15" y="16" width="8" height="6" rx="1.3"/><path d="M12 8v4M5 16v-4h14v4"/></svg>Interfaces</button></div></header>
+<nav id="nav" aria-label="Packet walk scenarios"></nav>
+<div class="layout">
+<section class="panel">
+<div class="row head"><h2 id="diagramTitle"><span id="wideTitle" class="wide-head"></span><span id="phoneTitle" class="phone-hop"></span></h2><span id="plane"><span id="widePlane" class="wide-head"></span><span id="phonePath" class="phone-hop"></span></span></div>
+<svg id="map" role="button" tabindex="0" aria-label="Advance one step in the topology" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="legend"><span><i style="--key:#81bdff"></i>Session</span><span><i style="--key:#5de5be"></i>UPDATE</span><span><i style="--key:#ff8587"></i>Withdrawal</span><span><i style="--key:#ffcf78"></i>Replacement</span><span><i style="--key:#c5a4ff"></i>Data</span></div>
+<div class="controls">
+<div class="track"><span id="stepCount"></span><input aria-label="Seek to a step" id="progress" type="range" min="0" value="0" max="7"><select id="speed" aria-label="Playback speed"><option value="5600">0.75×</option><option value="4200" selected>1×</option><option value="2100">2×</option></select></div>
+<div class="actions"><button id="reset">Restart</button><button id="back">Back</button><button id="replay">Replay</button><button id="play">Play</button><button id="next">Next packet</button></div>
+</div>
+<details id="jump"><summary id="jumpTitle">Jump to a packet or restart</summary><div id="stepList"></div></details>
+</section>
+<section class="panel"><div class="det" aria-live="polite" aria-atomic="true"><div class="row"><span id="kind"></span><span id="hop"></span></div><h2 id="title"></h2><p id="description"></p><div id="note"></div></div>
+<div class="inspect"><div class="label" id="inspectTitle"></div><dl id="fields"></dl></div>
+<details hidden id="wire"><summary>Inspect BGP bytes</summary><div class="info"><div id="wireDesc"></div><pre id="hex"></pre><div id="wireEnd"></div></div></details>
+</section>
+</div>
+<div class="pair">
+<section class="panel"><div class="row head"><h2>BGP finite state machine</h2><span id="stateName"></span></div><div class="det"><div class="label">R2 to P2 · eBGP</div>
+<div id="fsm"></div><p id="stateHelp"></p><div class="timers">
+<section><small>Hold timer</small><b id="hold"></b></section><section><small>Keepalive</small><b id="keep"></b></section><section><small>ConnectRetry</small><b id="retry"></b></section></div>
+<div class="shortcuts"><button id="normal">Handshake</button><button id="fail">TCP failure</button><button id="expire">Hold expiry</button></div></div></section>
+<section class="panel"><div class="row head"><h2>P4 · BGP routing table</h2><span class="small mono">AS 65004</span></div><div class="det">
+<div class="label">10.1.1.0/24 · Received paths</div><div class="tablewrap"><table><thead><tr><th>Peer</th><th>AS_PATH</th><th>Local pref.</th><th>Status</th></tr></thead><tbody id="rib"></tbody></table></div><div id="routeNote"></div><div id="downstream"></div></div></section>
+</div>
+<section class="panel pipe"><div class="row head"><h2>Inside a BGP router</h2><small>Select a stage to inspect it</small></div><div class="pipeChoices" id="pipeline"></div><div id="pipeText"></div></section>
+<section class="panel reference">
+<details><summary>Interfaces, loopbacks and peering</summary><div class="info"><div class="tablewrap"><table><thead><tr><th>Endpoint A</th><th>Endpoint B</th><th>Link</th></tr></thead><tbody id="addresses"></tbody></table></div><h3>Loopback0 and BGP router IDs</h3><p>Each router uses its Loopback0 address as its BGP identifier in OPEN messages. The TCP connection uses the physical link addresses above. For example, R2 identifies itself as 10.255.0.2 and connects from 192.0.2.1 to P2 at 192.0.2.2.</p>
+<div class="tablewrap"><table id="loopbackTable"><thead><tr><th>Router</th><th>AS</th><th>Loopback0</th></tr></thead><tbody id="loopbackRows"></tbody></table></div>
+<h3>Routing assumptions</h3><p>Router links use /30 masks. The two host LANs use /24. R1 originates 10.1.1.0/24. R4 uses next-hop-self towards R5 and R6. Each customer has internal reachability to its next hops. Only relevant sessions appear on the map.</p><p>P2 and P3 advertise the customer route to P4. P4 exports only its best route to R4. The lab limits route exports to that direction. Separate return routes to 10.5.5.0/24 allow the server to reply.</p></div></details>
+<details><summary>UPDATE and the three ways a route disappears</summary><div class="info"><p><strong>Announcement.</strong> In a conventional IPv4 UPDATE, Network Layer Reachability Information (NLRI) lists reachable prefixes. AS_PATH describes the ASes traversed and NEXT_HOP tells the receiver where to forward. ORIGIN describes how the prefix entered BGP.</p><p><strong>Explicit withdrawal.</strong> A peer lists a prefix in the Withdrawn Routes field of a type 2 UPDATE. This removes that peer’s path. Another peer may still advertise the same prefix.</p><p><strong>Implicit withdrawal.</strong> When P4 advertises the same prefix to R4 with a changed path, R4 replaces its old route from P4. There need be no prefix in the withdrawal field.</p><p><strong>Session loss.</strong> When a TCP session dies, its learned routes normally disappear locally without a withdrawal passing over the dead link. The lab omits Graceful Restart, ADD-PATH and multipath forwarding.</p></div></details>
+<details><summary>Timers and convergence</summary><div class="info"><p>ConnectRetry controls another TCP attempt. The example uses 120 seconds. OPEN proposals of 180 and 90 seconds give a negotiated hold time of 90 seconds. The lab sends KEEPALIVEs every 30 seconds.</p><p>MRAI means Minimum Route Advertisement Interval. It can pace repeated changes advertised to a peer for the same destination. Local best-path selection and outbound advertisement happen independently. Defaults and withdrawal treatment vary across implementations.</p><p>Detection, route removal, best-path selection, forwarding-table updates and advertisements all contribute to convergence. Playback compresses protocol timers and separates concurrent messages for clarity.</p></div></details>
+<details><summary>Illustrative Cisco routing configuration</summary><div class="info"><p>These IOS examples show the interfaces and BGP neighbours in the five-AS lab. They assume routed ports and default IPv4 unicast activation. The port numbers are examples. Separate return routing and production import and export filters are omitted.</p><label for="configPick">Show configuration for </label><select id="configPick"></select><pre id="config"></pre></div></details>
+</section>
+<footer>Illustrative lab with private AS numbers and example IPs. P2, P3 and P4 represent the three transit networks in the diagram. The packet inspector generates example messages. Protocol references include RFC 4271, RFC 6793 and RFC 6811.</footer>
+</main>
+<dialog id="plans" aria-labelledby="plansTitle">
+<div class="planbar"><h2 id="plansTitle">Interface diagrams</h2><button id="closePlans" autofocus>Close</button></div>
+<p id="planSummary"></p>
+<div id="drawing" tabindex="0" role="region" aria-label="Scrollable interface diagram"><img id="planImg" alt="" draggable="false"></div>
+<div class="zoomcontrols"><button id="smaller" aria-label="Zoom out">−</button><span id="zoomValue"></span><button id="bigger" aria-label="Zoom in">+</button><button id="fit" title="Fit the whole diagram">Fit</button><a id="savePlan" download>Save PNG</a></div>
+</dialog>
+<script src="model.js"></script><script src="app.js"></script>
+</body></html>
