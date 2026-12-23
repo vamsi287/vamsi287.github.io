@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Network Atlas interactive educational BGP router lab">
+<title>BGP Virtual Lab · Network Atlas</title><style>
+:root{color-scheme:dark;--bg:#0b111c;--panel:#121b29;--panel2:#0e1724;--line:#29384b;--text:#e4ecf5;--muted:#95a8bd;--teal:#56d9b8;--blue:#78adf8;--red:#f2828b;--amber:#f2c57c;--mono:'Cascadia Code',Consolas,'SFMono-Regular',monospace;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}button,select,input{font:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button{border:0;color:inherit}button:disabled{opacity:.45;cursor:not-allowed}a{color:inherit;text-decoration:none}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.3vw,34px);letter-spacing:-.035em;line-height:1.14}h2{font-size:15px;letter-spacing:-.015em}small,.subtle{font-size:12px;color:var(--muted)}code,kbd,pre{font-family:var(--mono)}code{color:#afdabf}kbd{font-size:11px;background:#243043;border:1px solid #3c4c60;border-radius:4px;padding:1px 4px;color:#d4e1f3}
+.topbar{height:70px;background:#101a28;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(15px,3vw,40px);gap:14px}.brand{display:flex;align-items:center;gap:12px;font-weight:720;font-size:20px;letter-spacing:-.03em}.brandmark{font-size:33px;color:var(--teal);background:#173631;border:1px solid #276655;border-radius:11px;width:47px;height:47px;display:grid;place-items:center;line-height:1}.brand small{display:block;font-size:9px;font-weight:600;letter-spacing:.12em;margin-top:1px}.topright,.controls,.labtools{display:flex;gap:10px;align-items:center}.textlink{color:var(--blue);font-size:12px}.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:630;padding:5px 9px;border:1px solid var(--line);border-radius:20px;white-space:nowrap}.pill i{width:6px;height:6px;border-radius:100%;background:currentColor}.preview{color:var(--amber);background:#32291a;border-color:#604b29}.ready{color:var(--teal);background:#142f2c;border-color:#2b6053}.neutral{color:#adbbcc;background:#182435}
+main{max-width:1760px;margin:auto;padding:24px clamp(12px,2.6vw,34px) 20px}.titlebar{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:24px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--teal);margin-bottom:7px}.subtitle{color:var(--muted);margin-top:8px;font-size:13px}.mode-label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px;white-space:nowrap}.labtools{align-items:end}.secondary,select{background:#1c2a3b;border:1px solid #34465b;border-radius:7px;padding:9px 12px;color:#d6e2ef;font-size:12px;font-weight:600;min-height:36px}.secondary:hover,select:hover{background:#24374b;border-color:#516a85}.compact{font-size:11px;padding:6px 9px;min-height:30px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0;overflow:hidden;box-shadow:0 3px 16px #050b1516}.panel-header{padding:13px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);min-height:65px}.panel-header p{color:var(--muted);font-size:11px;margin-top:3px}.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:16px;align-items:stretch}.topology-panel,.terminal-panel{display:flex;flex-direction:column}.checklabel{display:flex;gap:4px;align-items:center;font-size:11px;white-space:nowrap;color:var(--muted)}.checklabel input{accent-color:var(--teal)}
+.topology-scroll{overflow-x:auto;flex:1}.board{position:relative;min-width:615px;height:340px;background-color:#0c1522;background-image:radial-gradient(#2c3d50 .65px,transparent .65px);background-size:16px 16px;overflow:hidden}.connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.wire{stroke:#677a90;stroke-width:2;vector-effect:non-scaling-stroke;transition:stroke .2s}.wire.est{stroke:#459b8e;stroke-width:2.5}.wire.failed{stroke:var(--red);stroke-dasharray:6 5}.wire.trace{stroke:var(--blue);stroke-width:4}.wire.focus{stroke:#f5d38c;stroke-width:5}.bands{position:absolute;inset:18px 0;pointer-events:none;z-index:0}.zone{position:absolute;top:0;bottom:0;border:1px dashed #2a4357;background:#17283a2c;border-radius:12px;color:#7891a9;font-size:9px;font-weight:700;letter-spacing:.07em;text-align:center;padding-top:9px;overflow:hidden;white-space:nowrap}.zone-a{left:2%;width:34%}.zone-b{left:37%;width:29%}.zone-c{left:67%;width:32%}.node{position:absolute;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;padding:6px;min-width:58px;border-radius:9px;cursor:pointer;outline:none}.node:hover .node-icon,.node.active .node-icon{border-color:var(--teal);background:#174036;color:var(--teal);box-shadow:0 0 0 4px #49d8b51d}.node-icon{display:grid;place-items:center;width:43px;height:34px;border:1px solid #527397;border-radius:8px;background:#203a55;color:#b7d5fa;font-size:22px;font-weight:bold;line-height:1;box-shadow:0 3px 9px #09101888}.node.host .node-icon{width:34px;height:31px;background:#303b4f;border-color:#5b718c;font-size:17px;color:#c8dbf2}.node-name{font-size:12px;font-weight:740;background:#101a27e9;padding:0 5px;border-radius:3px;line-height:1.3}.node-as{font-size:9px;color:#bac9dc;line-height:1.1;background:#0b1524df;border-radius:4px;padding:2px 4px}.node.active .node-name{color:var(--teal)}.node.intrace .node-icon{border-color:var(--blue)}.node.current .node-icon{border-color:#f3ce82;box-shadow:0 0 0 5px #ffc56329}.node-badge{position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:50%;border:1px solid #0b111c;background:#718398}.node-badge.good{background:var(--teal)}.link-control{position:absolute;z-index:5;transform:translate(-50%,-50%);background:#18273a;color:#c4d2e4;border:1px solid #3f556e;border-radius:8px;font-size:9px;padding:2px 5px;min-width:21px;min-height:18px;font-family:var(--mono)}.link-control:hover,.link-control.active{background:#3a3120;border-color:var(--amber);color:var(--amber)}.link-control.down{background:#40232e;border-color:#8f4a55;color:var(--red)}.portlabel{position:absolute;z-index:2;transform:translate(-50%,-50%);font:9px var(--mono);pointer-events:none;background:#0c1522ed;color:#9eb4ce;padding:1px 3px;border-radius:3px}.legend{display:flex;flex-wrap:wrap;gap:9px 13px;padding:9px 14px;font-size:10px;color:#a9bad0;border-top:1px solid var(--line)}.legend span{display:flex;align-items:center;gap:5px}.key{width:16px;height:3px;border-radius:2px;background:#677a90}.key.up{background:#459b8e}.key.down{background:var(--red)}.key.packet{background:var(--blue)}.topology-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;background:#101923;border-top:1px solid var(--line);min-height:58px}.topology-footer strong{font-size:12px}.topology-footer small{display:block;overflow-wrap:anywhere;font-size:11px}.danger{background:#3f252e;border-color:#75444e;color:#ff9ea9}.danger:hover{background:#573039}.tracebox{padding:12px 15px;border-top:1px solid var(--line);background:#12233a}.tracehead{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}.trace-steps{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:9px 0}.trace-hop{padding:3px 6px;border:1px solid #3a5472;border-radius:5px;color:#a6c5e9;font-size:11px;font-weight:600;background:#162c45}.trace-hop.active{color:#122238;background:#90c2ff;border-color:#90c2ff}.tracebox p{font-size:11px;color:#c2d8f1}.tracebox p+p{margin-top:4px}
+.terminal-panel{min-width:0}.device-tabs{display:flex;gap:3px;padding:8px 10px;background:#111c2a;overflow-x:auto;border-bottom:1px solid var(--line)}.device-tab{background:transparent;border:1px solid transparent;padding:5px 8px;border-radius:6px;color:#a1b5cb;font:600 12px var(--mono);white-space:nowrap}.device-tab:hover{background:#203147}.device-tab.active{background:#174238;border-color:#32705f;color:var(--teal)}.terminal{background:#070f17;flex:1;display:flex;flex-direction:column;min-height:340px;border-bottom:1px solid var(--line);font-family:var(--mono);position:relative}.console-log{font-size:12px;line-height:1.6;overflow:auto;height:290px;min-height:280px;flex:1;padding:12px 14px;scrollbar-color:#33475c #0c1522;white-space:pre-wrap;overflow-wrap:anywhere}.console-entry{margin:0 0 3px}.console-entry.command{color:#b6d5fd;font-weight:600}.console-entry.output{color:#b4d7c7}.console-entry.system{color:#7893ab}.console-entry.error{color:var(--red)}.inputline{display:flex;align-items:center;padding:8px 10px 10px;gap:5px;border-top:1px solid #253243;background:#0a131e}.prompt{font:600 12px var(--mono);color:#73e1ba;white-space:nowrap}.inputline input{background:transparent;border:0;color:#e6f1f8;outline:0;min-width:20px;flex:1;font:12px var(--mono);padding:6px 2px}.inputline input::placeholder{color:#5b728b}.inputline input:focus-visible{outline:0}.run{border:1px solid #326858;background:#143c32;color:var(--teal);border-radius:5px;width:30px;height:28px;font-size:17px}.quick{padding:10px 12px 6px;display:flex;flex-direction:column;gap:6px}.quick>span{font-size:10px;color:var(--muted);font-weight:650}.quick>div{display:flex;flex-wrap:wrap;gap:5px}.cmdchip{background:#1b2c3e;border:1px solid #354a60;border-radius:6px;color:#bdd6f0;font:10px var(--mono);padding:5px 6px;cursor:pointer}.cmdchip:hover{border-color:var(--blue);background:#254363}.terminal-footer{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:8px 12px 11px}.terminal-footer small{font-size:10px}.textbutton{background:none;color:var(--blue);font-size:11px;padding:2px 4px;cursor:pointer;white-space:nowrap}.textbutton:hover{text-decoration:underline}
+.lower-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:16px;margin-top:16px}.inspector-tabs{display:flex;overflow:auto;gap:3px;border-bottom:1px solid var(--line);padding:0 10px}.inspector-tabs button{background:transparent;padding:10px 9px;border-bottom:2px solid transparent;color:#a6b8cd;font-size:12px;white-space:nowrap}.inspector-tabs button.active{color:var(--teal);border-bottom-color:var(--teal)}.inspector-content{min-height:247px;max-height:420px;overflow:auto;padding:12px 15px;color:#c1d0e0}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px;text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid #3b4b60}td{border-bottom:1px solid #2a3849;padding:9px 8px;font-family:var(--mono);font-size:11px}tr.best{background:#17382d}tr.best td{color:#a2efc9}tr.bad td{color:#aab5c4}.badtext{color:var(--red)}.goodtext{color:var(--teal)}.table-note{font-size:11px;color:var(--muted);margin:9px 0 12px}.table-note strong{color:var(--teal)}.empty{padding:20px 8px;color:var(--muted);font-size:13px}.routes-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.metric{padding:7px 9px;background:#0e1724;border:1px solid #29394d;border-radius:7px}.metric span{font-size:10px;color:var(--muted);display:block}.metric strong{font-size:16px;color:#c8e4fb}.config-pre{font:11px/1.6 var(--mono);white-space:pre-wrap;background:#09131f;border-radius:6px;padding:11px;overflow:auto;color:#afe4cc;margin:0}.event-list{height:207px;overflow:auto;scrollbar-color:#34475c #121b29}.event-row{width:100%;display:grid;grid-template-columns:66px 1fr;gap:7px;padding:8px 13px;background:transparent;text-align:left;border-bottom:1px solid #273547;align-items:center}.event-row:hover,.event-row.active{background:#21334a}.event-type{width:fit-content;border-radius:5px;border:1px solid #395873;background:#1b3047;color:#a8d0ff;font:650 9px var(--mono);padding:3px 5px}.event-type.update,.event-type.keepalive{color:var(--teal);background:#193a32;border-color:#325d4d}.event-type.down,.event-type.withdraw,.event-type.link-down{color:#ffa5ab;background:#3d2831;border-color:#74434c}.event-type.best,.event-type.replace{color:var(--amber);background:#3d3221;border-color:#705c36}.event-copy{min-width:0}.event-copy strong{font-size:11px;display:block;color:#c6d7e8}.event-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:10px var(--mono);color:#a5b7cb}.event-detail{padding:10px 13px;min-height:62px;background:#101a28;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.event-detail strong{color:#c4d8f2;display:block;margin-bottom:4px}
+.bottom-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:16px;margin-top:16px}.exercise-body{padding:13px 15px;display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:12px;color:#b1c3d5}.exercise-body ol{margin:0;padding-left:18px}.exercise-body li+li{margin-top:5px}.exercise-body code{font-size:11px}.code-head{display:flex;justify-content:space-between;color:#a1b2c6;font-size:10px;margin-bottom:3px}.exercise-body pre{margin:0;font:11px/1.6 var(--mono);background:#0a1420;padding:9px 10px;border-radius:7px;white-space:pre-wrap;color:#a2e8c5}.limits{padding:15px;font-size:12px;display:flex;flex-direction:column;align-items:flex-start;gap:9px}.limits p{color:var(--muted);max-width:85ch}.limits button{margin-top:auto}footer{font-size:11px;color:#7d92aa;text-align:center;margin-top:22px;padding:0 12px 8px}
+@media(max-width:1150px){.workspace{grid-template-columns:1fr}.topology-scroll .board{height:365px}.terminal{min-height:300px}.console-log{height:240px}.terminal-panel{min-height:350px}.lower-grid,.bottom-grid{grid-template-columns:1fr 1fr}.titlebar{align-items:start}.labtools{align-self:end}}
+@media(max-width:760px){.topbar{height:auto;min-height:61px;padding:8px 12px}.brand{font-size:17px}.brandmark{width:36px;height:36px;font-size:25px}.brand small{font-size:8px}.topright .textlink{display:none}.titlebar{flex-direction:column;gap:13px;margin-bottom:15px}.labtools{align-self:stretch}.mode-label{flex:1}.titlebar h1{font-size:26px}main{padding:16px 10px}.workspace,.lower-grid,.bottom-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.workspace{margin-top:0}.panel-header{padding:11px 12px}.topology-scroll .board{height:315px}.panel-header p{font-size:10px}.panel-header .controls{gap:5px}.legend{padding:8px 10px;gap:5px 10px}.topology-footer{padding:10px 12px}.exercise-body{grid-template-columns:1fr;gap:12px}.console-log{height:235px}.terminal{min-height:285px}.routes-summary{gap:5px}.metric{padding:6px}.metric strong{font-size:14px}.tracehead{align-items:flex-start}}
+
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="https://vamsi287.github.io/#home"><span class="brandmark" aria-hidden="true">◇</span><span>Network Atlas<small>NETWORK ENGINEERING LABS</small></span></a><div class="topright"><span class="pill preview"><i></i> Beta preview</span><a href="https://vamsi287.github.io/bgp-packet-walk/" class="textlink">Original packet walk ↗</a></div></header>
+<main>
+<div class="titlebar"><div><p class="eyebrow">BGP / INTERACTIVE PRACTICE</p><h1>Virtual routing lab</h1><p class="subtitle">Configure individual routers, inspect the outcome, and follow packet forwarding.</p></div><div class="labtools"><label class="mode-label">Lab starting state<select id="mode"><option value="ready">Preconfigured lab</option><option value="blank">Interfaces only — build BGP</option></select></label><button id="reset" class="secondary" type="button">Reset lab</button></div></div>
+<div class="workspace">
+<section class="panel topology-panel" aria-labelledby="topology-heading">
+<div class="panel-header"><div><h2 id="topology-heading">Network topology</h2><p>5 autonomous systems · 9 routers · 2 end hosts</p></div><div class="controls"><label class="checklabel"><input type="checkbox" id="ports"> Ports</label><button class="secondary compact" id="traceBtn">Trace PC → Web</button></div></div>
+<div class="topology-scroll"><div class="board" id="board" aria-label="Clickable BGP topology"><svg class="connections" id="lines" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"></svg><div class="bands" aria-hidden="true"><div class="zone zone-a">CUSTOMER A · AS 65001</div><div class="zone zone-b">TRANSIT NETWORKS</div><div class="zone zone-c">CUSTOMER B · AS 65005</div></div><div id="nodes"></div><div id="linkControls"></div></div></div>
+<div class="legend"><span><i class="key up"></i>BGP established</span><span><i class="key pending"></i>Not established / host link</span><span><i class="key down"></i>Unavailable</span><span><i class="key packet"></i>Forwarding path</span></div>
+<div class="topology-footer"><div id="selectionInfo" aria-live="polite"></div><div id="selectionActions"></div></div>
+<div class="tracebox" id="tracebox" hidden><div class="tracehead"><strong id="traceStatus"></strong><div class="controls"><button class="compact secondary" id="prevHop">Back</button><button class="compact secondary" id="nextHop">Next hop</button><button class="compact secondary" id="closeTrace">Close</button></div></div><div id="traceSteps" class="trace-steps"></div><p id="traceDetail"></p><p id="traceReturn" class="subtle"></p></div>
+</section>
+<section class="panel terminal-panel" aria-labelledby="console-heading">
+<div class="panel-header"><div><h2 id="console-heading">Device console</h2><p id="consoleSubtitle">Independent CLI state per router</p></div><div id="consoleStatus" class="pill ready"><i></i> P4</div></div>
+<div id="deviceTabs" class="device-tabs" role="group" aria-label="Router console tabs"></div>
+<div class="terminal" id="terminal"><div class="console-log" id="consoleLog" role="log" aria-label="CLI output" tabindex="0"></div><form class="inputline" id="cliForm" autocomplete="off"><label class="prompt" for="cliInput" id="prompt">P4#</label><input id="cliInput" aria-label="Router command" type="text" placeholder="Enter a command" spellcheck="false" autocapitalize="off" autocomplete="off"><button type="submit" class="run" title="Execute command">↵</button></form></div>
+<div class="quick"><span>Quick commands</span><div id="quickCommands"></div></div><div class="terminal-footer"><small>Type <kbd>?</kbd> for syntax · <kbd>↑</kbd> history · paste multiline configs</small><button class="textbutton" id="clearConsole">Clear console</button></div>
+</section>
+</div>
+<div class="lower-grid">
+<section class="panel inspector-panel"><div class="panel-header"><div><h2 id="inspectorTitle">P4 · Protocol inspector</h2><p id="inspectorSubtitle">Data is derived from the current router state.</p></div><span class="pill neutral" id="inspectorAs">AS 65004</span></div><div class="inspector-tabs" id="inspectorTabs" role="tablist"></div><div id="inspectorContent" class="inspector-content" aria-live="polite"></div></section>
+<section class="panel event-panel"><div class="panel-header"><div><h2>Convergence events</h2><p>Derived control-plane changes, not captured traffic</p></div><select aria-label="Filter events" id="eventFilter"><option value="all">All events</option><option value="control">BGP messages</option><option value="best">Best path</option><option value="link">Link / session</option></select></div><div id="events" class="event-list" aria-label="Event timeline"></div><div id="eventDetail" class="event-detail"></div></section>
+</div>
+<div class="bottom-grid"><section class="panel exercise"><div class="panel-header"><div><h2>Practice: change a routing preference</h2><p>Use the preconfigured lab to compare paths.</p></div><button id="openExercise" class="secondary compact">Open P4 console</button></div><div class="exercise-body"><ol><li>Click P4 and check <code>show ip bgp 10.1.1.0</code>.</li><li>Enter the configuration below, one line at a time (or paste it).</li><li>Inspect the best path; it should now prefer P3.</li><li>Try shutting down P3’s link from P4, or click the link on the topology.</li></ol><div><div class="code-head"><span>Example CLI — P4</span><button class="textbutton" id="copyExercise">Copy</button></div><pre id="exerciseCommands">configure terminal
+route-map PREFER-P2 permit 10
+set local-preference 50
+end
+show ip bgp 10.1.1.0</pre></div></div></section><section class="panel limits"><h2>About this preview</h2><p>This is an isolated browser-based model, not a Cisco IOS instance. Its command subset supports IPv4 interfaces, directly connected eBGP/iBGP sessions, BGP origination, route policies and simulated forwarding. Configuration changes immediately recompute the modeled network. TCP, BGP timers, route-policy refresh timing and packet events are simplified; no live device is accessed.</p><button class="secondary compact" id="exportConfig">Export current router config</button></section></div>
+<footer>Network Atlas · Educational simulation · Private AS numbers and fictional network addresses · No changes to real networks.</footer>
+</main><script>
+(function(){"use strict";
+// Educational, deterministic IPv4 BGP simulator. No external connections.
+// The topology is adapted from Network Atlas's existing five-AS packet walk.
+const DEVICES = [
+  {id:'Web', x:5, y:47, host:true, ip:'10.1.1.10', prefix:'10.1.1.0/24', gateway:'R1'},
+  {id:'R1', x:18, y:47, asn:65001, loop:'10.255.0.1'},
+  {id:'R2', x:30, y:26, asn:65001, loop:'10.255.0.2'},
+  {id:'R3', x:30, y:70, asn:65001, loop:'10.255.0.3'},
+  {id:'P2', x:46, y:26, asn:65002, loop:'10.255.0.7'},
+  {id:'P3', x:46, y:70, asn:65003, loop:'10.255.0.8'},
+  {id:'P4', x:60, y:47, asn:65004, loop:'10.255.0.9'},
+  {id:'R4', x:73, y:47, asn:65005, loop:'10.255.0.4'},
+  {id:'R5', x:85, y:26, asn:65005, loop:'10.255.0.5'},
+  {id:'R6', x:85, y:70, asn:65005, loop:'10.255.0.6'},
+  {id:'PC', x:96, y:26, host:true, ip:'10.5.5.20', prefix:'10.5.5.0/24', gateway:'R5'},
+];
+const getDevice = id => DEVICES.find(n=>n.id===id);
+const LINKS = [
+  ['Web','eth0','10.1.1.10','R1','Gi0/0','10.1.1.1',24],
+  ['R1','Gi0/1','10.0.12.1','R2','Gi0/0','10.0.12.2',30],
+  ['R1','Gi0/2','10.0.13.1','R3','Gi0/0','10.0.13.2',30],
+  ['R2','Gi0/1','192.0.2.1','P2','Gi0/0','192.0.2.2',30],
+  ['R3','Gi0/1','192.0.2.5','P3','Gi0/0','192.0.2.6',30],
+  ['P2','Gi0/1','192.0.2.9','P4','Gi0/0','192.0.2.10',30],
+  ['P3','Gi0/1','192.0.2.13','P4','Gi0/1','192.0.2.14',30],
+  ['P4','Gi0/2','192.0.2.17','R4','Gi0/0','192.0.2.18',30],
+  ['R4','Gi0/1','10.0.45.1','R5','Gi0/0','10.0.45.2',30],
+  ['R4','Gi0/2','10.0.46.1','R6','Gi0/0','10.0.46.2',30],
+  ['R5','Gi0/1','10.5.5.1','PC','eth0','10.5.5.20',24],
+].map(([a,ap,ai,b,bp,bi,bits],i)=>({id:`L${i}`,a:{id:a,port:ap,ip:ai},b:{id:b,port:bp,ip:bi},bits}));
+const PREFIX='10.1.1.0/24';
+const RETURN_PREFIX='10.5.5.0/24';
+const clone = x => JSON.parse(JSON.stringify(x));
+const ipNumber = ip => {
+  if(typeof ip!=='string'||!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return null;
+  const p=ip.split('.').map(Number); if(p.some(x=>x>255)) return null;
+  return p.reduce((n,b)=>((n*256)+b)>>>0,0);
+};
+const dotted=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const bitmask=bits=>bits===0?0:(0xffffffff<<(32-bits))>>>0;
+const maskBits=mask=>{const n=ipNumber(mask); if(n===null)return null; for(let i=0;i<=32;i++)if(n===bitmask(i))return i;return null;};
+const maskString=bits=>dotted(bitmask(bits));
+const network=(ip,bits)=>`${dotted((ipNumber(ip)&bitmask(bits))>>>0)}/${bits}`;
+const cidr=val=>{const [ip,b]=String(val).split('/');const bits=Number(b);return ipNumber(ip)!==null&&b!==undefined&&Number.isInteger(bits)&&bits>=0&&bits<=32?network(ip,bits):null;};
+const contains=(prefix,ip)=>{const [n,b]=prefix.split('/');return ipNumber(ip)!==null&&network(ip,+b)===network(n,+b);};
+const cmpIP=(a,b)=>(ipNumber(a)||0)-(ipNumber(b)||0);
+const signature=r=>r?JSON.stringify([r.prefix,r.nextHop,r.asPath,r.localPref,r.learned,r.origin,r.peer,r.trace]):'';
+const forLink=(link,id)=>link.a.id===id?[link.a,link.b]:[link.b,link.a];
+const endpoint=(lab,end)=>{const node=getDevice(end.id);return node.host?{ip:node.ip,bits:24,up:true}:lab.routers[end.id].interfaces[end.port];};
+
+function newLab(mode='ready'){
+  const routers={};
+  for(const n of DEVICES.filter(d=>!d.host)){
+    routers[n.id]={id:n.id,interfaces:{Loopback0:{ip:n.loop,bits:32,up:true,description:'BGP_ROUTER_ID'}},bgp:null,prefixLists:{},routeMaps:{}};
+    if(mode==='ready') routers[n.id].bgp={asn:n.asn,routerId:n.loop,neighbors:{},networks:[]};
+  }
+  for(const l of LINKS) for(const e of [l.a,l.b]) if(routers[e.id])routers[e.id].interfaces[e.port]={ip:e.ip,bits:l.bits,up:true,description:`TO_${forLink(l,e.id)[1].id}`};
+  const lab={mode,routers,linkDown:{},derived:null,events:[],seq:0};
+  if(mode==='ready'){
+    for(const l of LINKS){
+      if(!routers[l.a.id]||!routers[l.b.id])continue;
+      for(const [a,b] of [[l.a,l.b],[l.b,l.a]]){
+        const rb=routers[a.id].bgp;
+        rb.neighbors[b.ip]={remoteAs:routers[b.id].bgp.asn,nextHopSelf:rb.asn===routers[b.id].bgp.asn};
+      }
+    }
+    routers.R1.bgp.networks.push(PREFIX); routers.R5.bgp.networks.push(RETURN_PREFIX);
+    routers.P4.prefixLists['CUSTOMER-A']=[{seq:5,action:'permit',prefix:PREFIX}];
+    routers.P4.routeMaps['PREFER-P2']=[{seq:10,action:'permit',match:'CUSTOMER-A',localPref:200},{seq:20,action:'permit'}];
+    routers.P4.bgp.neighbors['192.0.2.9'].inMap='PREFER-P2';
+  }
+  recompute(lab);return lab;
+}
+function linkStatus(lab,l){
+  const a=endpoint(lab,l.a),b=endpoint(lab,l.b);
+  if(lab.linkDown[l.id]||!a?.up||!b?.up)return {up:false,reason:'Link or interface down'};
+  if(!a.ip||!b.ip)return {up:false,reason:'Missing IP address'};
+  if(a.bits!==b.bits||!contains(network(a.ip,a.bits),b.ip)||a.ip===b.ip)return {up:false,reason:'IPv4 subnet or address mismatch'};
+  return {up:true,reason:'Operational'};
+}
+// A connected subnet remains in the RIB if the interface is up and the physical peer is up,
+// even when its IPv4 address is mismatched. A simulated cable cut removes that route.
+function connectedRoutes(lab,id){
+  const r=lab.routers[id];return Object.entries(r.interfaces).filter(([port,i])=>{
+    if(!i.up||!i.ip)return false;
+    if(port==='Loopback0')return true;
+    const l=LINKS.find(l=>[l.a,l.b].some(e=>e.id===id&&e.port===port));
+    return l&&!lab.linkDown[l.id]&&endpoint(lab,forLink(l,id)[1])?.up;
+  }).map(([port,i])=>({prefix:network(i.ip,i.bits),port,ip:i.ip}));
+}
+function peers(lab,id){
+  const r=lab.routers[id]; if(!r.bgp)return [];
+  return Object.entries(r.bgp.neighbors).sort(([a],[b])=>cmpIP(a,b)).map(([ip,n])=>{
+    const l=LINKS.find(l=>[l.a,l.b].some(e=>e.id===id)&&endpoint(lab,forLink(l,id)[1])?.ip===ip);
+    let state='Active', reason='No directly connected peer with this address', remote=null, localIP=null, peerPort=null;
+    if(l){const [a,b]=forLink(l,id); remote=b.id;localIP=endpoint(lab,a)?.ip;peerPort=a.port;
+      const other=lab.routers[remote]?.bgp;const back=other?.neighbors[localIP];
+      const status=linkStatus(lab,l);
+      if(!status.up)reason=status.reason;
+      else if(!other)reason='Remote BGP process not configured';
+      else if(!back)reason='Remote neighbour missing';
+      else if(n.ipv4Active===false||back.ipv4Active===false)reason='IPv4 unicast address family inactive';
+      else if(n.remoteAs!==other.asn||back.remoteAs!==r.bgp.asn)reason='Remote AS mismatch';
+      else{state='Established';reason='Mutual configuration and direct reachability';}
+    }
+    return {ip,remote,localIP,port:peerPort,link:l?.id,state,reason,asn:n.remoteAs,kind:r.bgp.asn===n.remoteAs?'iBGP':'eBGP',config:n};
+  });
+}
+const matches=(r,list,prefix)=>r.prefixLists[list]?.slice().sort((a,b)=>a.seq-b.seq).find(x=>x.prefix===prefix)?.action==='permit';
+function policy(router,map,route){
+  if(!map)return clone(route);
+  const entries=router.routeMaps[map];if(!entries)return null;
+  for(const s of entries.slice().sort((a,b)=>a.seq-b.seq)){
+    if(s.match&&!matches(router,s.match,route.prefix))continue;
+    if(s.action==='deny')return null;
+    const out=clone(route);if(s.localPref!==undefined)out.localPref=s.localPref;
+    if(s.prepend)out.asPath=[...s.prepend,...out.asPath];return out;
+  }return null;
+}
+function compare(a,b){
+  return b.localPref-a.localPref || Number(b.learned==='local')-Number(a.learned==='local') || a.asPath.length-b.asPath.length || Number(b.learned==='ebgp')-Number(a.learned==='ebgp') || cmpIP(a.peerRouterId,b.peerRouterId) || cmpIP(a.peer,b.peer)||a.origin.localeCompare(b.origin);
+}
+function reasonBest(a,b){
+  if(!b)return 'Only eligible path';
+  if(a.localPref!==b.localPref)return `Higher LOCAL_PREF (${a.localPref} vs ${b.localPref})`;
+  if((a.learned==='local')!==(b.learned==='local'))return 'Locally originated route';
+  if(a.asPath.length!==b.asPath.length)return 'Shorter AS_PATH';
+  if((a.learned==='ebgp')!==(b.learned==='ebgp'))return 'eBGP over iBGP';
+  return 'Deterministic lower peer router ID / address';
+}
+function outbound(lab,id,p,route){
+  if(!route||p.state!=='Established')return null;
+  if(route.peer===p.ip)return null;
+  if(p.kind==='iBGP'&&route.learned==='ibgp')return null;
+  const r=lab.routers[id];let out=clone(route);
+  if(p.kind==='eBGP'){out.asPath=[r.bgp.asn,...out.asPath];out.nextHop=p.localIP;out.localPref=100;}
+  else if(route.learned==='local'||p.config.nextHopSelf)out.nextHop=p.localIP;
+  out=policy(r,p.config.outMap,out);if(!out)return null;
+  if(p.kind==='eBGP')out.localPref=100;
+  out.trace=[...route.trace,id].filter((x,i,a)=>i===0||x!==a[i-1]);return out;
+}
+function compute(lab){
+  const ids=Object.keys(lab.routers), sessions={}, con={}, locals={}, result={};
+  for(const id of ids){sessions[id]=peers(lab,id);con[id]=connectedRoutes(lab,id);locals[id]={};
+    const r=lab.routers[id];for(const p of r.bgp?.networks||[])if(con[id].some(c=>c.prefix===p))locals[id][p]={prefix:p,nextHop:'0.0.0.0',asPath:[],localPref:100,learned:'local',origin:id,peer:'',peerRouterId:r.bgp.routerId,trace:[id],eligible:true};
+    result[id]={best:{...locals[id]},candidates:{},received:[],advertised:[],sessions:sessions[id],connected:con[id]};
+  }
+  let stable=false, rounds=0;
+  for(;rounds<60;rounds++){
+    const next={};
+    for(const id of ids){const r=lab.routers[id],received=[],candidates={},advertised=[];
+      for(const local of Object.values(locals[id]))(candidates[local.prefix]??=[]).push(local);
+      for(const p of sessions[id]){
+        if(p.state!=='Established')continue;
+        const peer=sessions[p.remote].find(s=>s.ip===p.localIP&&s.remote===id&&s.state==='Established');if(!peer)continue;
+        for(const route of Object.values(result[p.remote].best)){
+          const wire=outbound(lab,p.remote,peer,route);if(!wire)continue;
+          let rejection='';
+          if(wire.asPath.includes(r.bgp.asn))rejection='Own AS in AS_PATH';
+          let incoming=rejection?null:policy(r,p.config.inMap,{...wire,learned:p.kind==='eBGP'?'ebgp':'ibgp',peer:p.ip,peerRouterId:lab.routers[p.remote].bgp.routerId,localPref:p.kind==='eBGP'?100:wire.localPref});
+          if(!incoming&&!rejection)rejection='Inbound policy denied route';
+          if(incoming&&!con[id].some(c=>contains(c.prefix,incoming.nextHop)))rejection='Next hop unresolved (connected-only model)';
+          received.push({...wire,peer:p.ip,from:p.remote,accepted:!rejection,rejection});
+          if(incoming){incoming.eligible=!rejection;incoming.rejection=rejection;(candidates[incoming.prefix]??=[]).push(incoming);}
+        }
+      }
+      const best={};for(const [p,rows] of Object.entries(candidates)){rows.sort(compare);const eligible=rows.filter(x=>x.eligible);if(eligible.length){best[p]={...eligible[0],why:reasonBest(eligible[0],eligible[1])};}}
+      for(const p of sessions[id])for(const route of Object.values(best)){const out=outbound(lab,id,p,route);if(out)advertised.push({...out,to:p.remote,peer:p.ip});}
+      next[id]={best,candidates,received,advertised,sessions:sessions[id],connected:con[id]};
+    }
+    stable=ids.every(id=>JSON.stringify(Object.values(result[id].best).map(signature).sort())===JSON.stringify(Object.values(next[id].best).map(signature).sort()));
+    Object.assign(result,next);if(stable)break;
+  }
+  return {routers:result,stable,rounds:rounds+1};
+}
+function event(lab,type,from,to,detail,prefix='',route=null){lab.events.push({seq:++lab.seq,type,from,to,detail,prefix,route});if(lab.events.length>400)lab.events.shift();}
+function recompute(lab){
+  const before=lab.derived,after=compute(lab);lab.derived=after;
+  for(const l of LINKS){if(!lab.routers[l.a.id]||!lab.routers[l.b.id])continue;const a=l.a.id,b=l.b.id;
+    const session=d=>d?.routers[a]?.sessions.find(p=>p.link===l.id&&p.remote===b&&p.state==='Established');
+    if(!session(before)&&session(after)){event(lab,'TCP',a,b,'Simulated direct TCP session');event(lab,'OPEN',a,b,`BGP OPEN exchange · ${session(after).kind}`);event(lab,'KEEPALIVE',b,a,'Established — route exchange enabled');}
+    if(session(before)&&!session(after))event(lab,'DOWN',a,b,'Session lost; learned paths invalidated locally (no withdrawal sent over failed session)');
+  }
+  for(const [id,r] of Object.entries(after.routers)){
+    const old=before?.routers[id];const previous=new Map((old?.advertised||[]).map(x=>[`${x.peer}|${x.prefix}`,x]));const current=new Map(r.advertised.map(x=>[`${x.peer}|${x.prefix}`,x]));
+    for(const [k,x] of current){const p=previous.get(k);if(!p||signature(p)!==signature(x))event(lab,p?'REPLACE':'UPDATE',id,x.to,`${x.prefix} · AS_PATH ${x.asPath.join(' ')||'(empty)'} · next hop ${x.nextHop}`,x.prefix,x);}
+    for(const [k,x] of previous)if(!current.has(k)&&r.sessions.some(p=>p.ip===x.peer&&p.state==='Established'))event(lab,'WITHDRAW',id,x.to,`${x.prefix} no longer advertised`,x.prefix,x);
+    for(const p of new Set([...Object.keys(old?.best||{}),...Object.keys(r.best)]))if(signature(old?.best[p])!==signature(r.best[p]))event(lab,'BEST',id,id,r.best[p]?`${p} via ${r.best[p].nextHop} · ${r.best[p].why}`:`${p}: no eligible path`,p,r.best[p]||null);
+  }
+  if(!after.stable)event(lab,'WARN','Lab','Lab','Convergence iteration limit reached; inspect policy for oscillation.');
+  return lab;
+}
+function toggleLink(lab,id){lab.linkDown[id]=!lab.linkDown[id];const l=LINKS.find(x=>x.id===id);event(lab,lab.linkDown[id]?'LINK DOWN':'LINK UP',l.a.id,l.b.id,lab.linkDown[id]?'Simulated cable disconnected':'Simulated cable restored');recompute(lab);}
+
+function routingTable(lab,id){
+  const d=lab.derived.routers[id];const rows=d.connected.map(x=>({...x,protocol:'C',nextHop:'directly connected'}));
+  for(const route of Object.values(d.best))if(!d.connected.some(c=>c.prefix===route.prefix))rows.push({...route,protocol:'B',port:d.connected.find(c=>contains(c.prefix,route.nextHop))?.port||'unresolved'});
+  return rows.sort((a,b)=>a.prefix.localeCompare(b.prefix));
+}
+function lookup(lab,id,ip){return routingTable(lab,id).filter(x=>contains(x.prefix,ip)).sort((a,b)=>Number(b.prefix.split('/')[1])-Number(a.prefix.split('/')[1])||Number(b.protocol==='C')-Number(a.protocol==='C'))[0];}
+function trace(lab,source,dest){
+  const target=DEVICES.find(d=>d.host&&d.ip===dest)||DEVICES.find(d=>!d.host&&Object.values(lab.routers[d.id].interfaces).some(i=>i.up&&i.ip===dest));
+  const src=getDevice(source);if(!src||ipNumber(dest)===null)return {ok:false,path:[],reason:'Invalid source or destination'};
+  const path=[source];let router=src.host?src.gateway:source;
+  if(src.host){const l=LINKS.find(l=>[l.a.id,l.b.id].includes(source));if(!linkStatus(lab,l).up)return {ok:false,path,reason:'Source LAN unavailable'};path.push(router);}
+  for(let i=0;i<20;i++){
+    if(target?.id===router)return {ok:true,path,reason:'Destination interface reached'};
+    const route=lookup(lab,router,dest);if(!route)return {ok:false,path,reason:`${router}: no route to ${dest}`};
+    const nextIp=route.protocol==='C'?dest:route.nextHop;
+    const l=LINKS.find(l=>[l.a.id,l.b.id].includes(router)&&endpoint(lab,forLink(l,router)[1])?.ip===nextIp&&linkStatus(lab,l).up);
+    if(!l)return {ok:false,path,reason:`${router}: next hop ${nextIp} unavailable`};
+    const peer=forLink(l,router)[1].id;if(path.includes(peer))return {ok:false,path:[...path,peer],reason:'Forwarding loop'};
+    path.push(peer);if(peer===target?.id)return {ok:true,path,reason:'Destination reached'};
+    if(getDevice(peer).host)return {ok:false,path,reason:'Unexpected host'};router=peer;
+  }return {ok:false,path,reason:'Hop limit exceeded'};
+}
+function hostRoundTrip(lab){const forward=trace(lab,'PC','10.1.1.10'),reverse=trace(lab,'Web','10.5.5.20');return {forward,reverse,ok:forward.ok&&reverse.ok};}
+
+const longPort=p=>p==='Loopback0'?p:p.replace(/^Gi/,'GigabitEthernet');
+const normalizePort=p=>p?.replace(/^GigabitEthernet/i,'Gi').replace(/^gig/i,'Gi').replace(/^gi/i,'Gi').replace(/^lo(?:opback)?0$/i,'Loopback0');
+function runningConfig(r){
+  const lines=[`! ${r.id} — simulated running configuration`,`hostname ${r.id}`];
+  for(const [port,i] of Object.entries(r.interfaces)){lines.push('!',`interface ${longPort(port)}`);if(i.description)lines.push(` description ${i.description}`);if(i.ip)lines.push(` ip address ${i.ip} ${maskString(i.bits)}`);lines.push(i.up?' no shutdown':' shutdown');}
+  for(const [name,entries] of Object.entries(r.prefixLists))for(const x of entries)lines.push(`ip prefix-list ${name} seq ${x.seq} ${x.action} ${x.prefix}`);
+  for(const [name,entries] of Object.entries(r.routeMaps))for(const x of entries){lines.push(`route-map ${name} ${x.action} ${x.seq}`);if(x.match)lines.push(` match ip address prefix-list ${x.match}`);if(x.localPref!==undefined)lines.push(` set local-preference ${x.localPref}`);if(x.prepend)lines.push(` set as-path prepend ${x.prepend.join(' ')}`);}
+  if(r.bgp){lines.push('!',`router bgp ${r.bgp.asn}`,` bgp router-id ${r.bgp.routerId}`);for(const [ip,n] of Object.entries(r.bgp.neighbors)){lines.push(` neighbor ${ip} remote-as ${n.remoteAs}`);if(n.nextHopSelf)lines.push(` neighbor ${ip} next-hop-self`);if(n.inMap)lines.push(` neighbor ${ip} route-map ${n.inMap} in`);if(n.outMap)lines.push(` neighbor ${ip} route-map ${n.outMap} out`);}for(const p of r.bgp.networks){const [ip,b]=p.split('/');lines.push(` network ${ip} mask ${maskString(+b)}`);}}
+  return [...lines,'!','end'].join('\n');
+}
+function createSession(){return {mode:'exec',context:null,history:[],cursor:0};}
+function prompt(id,s){return `${id}${({exec:'#',config:'(config)#',int:'(config-if)#',bgp:'(config-router)#',af:'(config-router-af)#',map:'(config-route-map)#'})[s.mode]||'#'}`;}
+const HELP={exec:'configure terminal · show running-config · show ip interface brief · show ip bgp [prefix] · show ip bgp summary · show ip route [prefix] · show ip bgp neighbors <IP> advertised-routes · ping <IP> · traceroute <IP> · clear ip bgp <IP> soft in',config:'interface <port> · router bgp <ASN> · no router bgp <ASN> · ip prefix-list <name> seq <N> permit|deny <prefix> · route-map <name> permit|deny <N> · end · exit',int:'description <text> · ip address <IP> <mask> · no ip address · shutdown · no shutdown · exit · end',bgp:'bgp router-id <IP> · neighbor <IP> remote-as <ASN> · neighbor <IP> next-hop-self · neighbor <IP> route-map <name> in|out · no neighbor <IP> · network <IP> mask <mask> · no network <IP> mask <mask> · exit · end',map:'match ip address prefix-list <name> · set local-preference <number> · set as-path prepend <ASNs> · exit · end'};
+function show(lab,id,cmd){const r=lab.routers[id],d=lab.derived.routers[id];
+  if(/^show (running-config|run)$/.test(cmd))return runningConfig(r);
+  if(cmd==='show ip interface brief')return ['Interface           IP-Address       Admin      Link',...Object.entries(r.interfaces).map(([p,i])=>{const l=LINKS.find(l=>[l.a,l.b].some(e=>e.id===id&&e.port===p));return `${p.padEnd(20)}${(i.ip||'unassigned').padEnd(17)}${(i.up?'up':'down').padEnd(11)}${l?(linkStatus(lab,l).up?'up':'down'):(i.up?'up':'down')}`;})].join('\n');
+  if(cmd==='show ip bgp summary')return r.bgp?[`BGP router identifier ${r.bgp.routerId}, local AS ${r.bgp.asn}`,'Neighbor          AS       State         PfxRcd   Reason',...d.sessions.map(p=>`${p.ip.padEnd(18)}${String(p.asn).padEnd(9)}${p.state.padEnd(14)}${String(d.received.filter(x=>x.peer===p.ip&&x.accepted).length).padEnd(9)}${p.state==='Established'?'':p.reason}`)].join('\n'):'% BGP not configured';
+  let m=cmd.match(/^show ip bgp neighbors (\S+) advertised-routes$/);if(m)return ['Advertised routes (simulated Adj-RIB-Out)',...d.advertised.filter(x=>x.peer===m[1]).map(x=>`${x.prefix.padEnd(20)} ${x.nextHop.padEnd(16)} AS_PATH ${x.asPath.join(' ')||'(empty)'}`)].join('\n');
+  m=cmd.match(/^show ip bgp(?: (\S+))?$/);if(m){if(!r.bgp)return '% BGP not configured';const rows=Object.entries(d.candidates).filter(([p])=>!m[1]||p===m[1]||p.split('/')[0]===m[1]).flatMap(([p,ls])=>ls.map(x=>`${signature(d.best[p])===signature(x)?'*>':x.eligible?'* ':'  '} ${p.padEnd(18)}${x.nextHop.padEnd(17)}${String(x.localPref).padEnd(10)}${x.asPath.join(' ')||'(local)'}${x.eligible?'':` [${x.rejection}]`}`));return ['Network            Next Hop         LocPrf    AS Path','(* eligible, > best)',...rows,...(rows.length?[]:['% No matching BGP paths'])].join('\n');}
+  m=cmd.match(/^show ip route(?: (\S+))?$/);if(m){const rows=routingTable(lab,id).filter(x=>!m[1]||x.prefix===m[1]||contains(x.prefix,m[1]));return ['Codes: C - connected, B - BGP',...rows.map(x=>`${x.protocol} ${x.prefix.padEnd(18)} via ${x.nextHop}, ${x.port}`),...(rows.length?[]:['% No matching route'])].join('\n');}
+  m=cmd.match(/^traceroute (\S+)$/);if(m){const t=trace(lab,id,m[1]);return `Simulated forwarding trace\n${t.path.map((x,i)=>`${i+1}  ${x}`).join('\n')}\n${t.ok?'Reached':'Stopped'}: ${t.reason}`;}
+  m=cmd.match(/^ping (\S+)$/);if(m){const t=trace(lab,id,m[1]);if(!t.ok)return `.....\nSimulated echo request failed: ${t.reason}`;const dst=DEVICES.find(n=>n.host&&n.ip===m[1]);const port=lookup(lab,id,m[1])?.port;const src=r.interfaces[port]?.ip;
+    if(!dst||!src)return `Forwarding reachable: ${t.path.join(' → ')}\nReply not evaluated (host targets and route-selected interface source only).`;
+    const ret=trace(lab,dst.id,src);return ret.ok?'!!!!!\nSimulated ICMP request and reply reachable.':`.....\nRequest reached ${dst.id}, but reply failed: ${ret.reason}`;}
+  return null;
+}
+function fail(message='% Invalid or unsupported command. Type ? for supported syntax.'){return {output:message,changed:false};}
+const validAs=n=>Number.isInteger(+n)&&+n>=1&&+n<=4294967295;
+function execute(lab,id,session,input){
+  const cmd=String(input).trim().replace(/\s+/g,' '),r=lab.routers[id];if(!r)return fail('% Host has no router CLI');
+  if(!cmd)return {output:'',changed:false};const mode=session.mode;if(cmd==='?')return {output:mode==='af'?HELP.bgp+' · neighbor <IP> activate · exit-address-family':HELP[mode],changed:false};
+  if(cmd==='end'||cmd==='exit'||cmd==='exit-address-family'&&mode==='af'){session.mode=cmd==='end'||mode==='config'||mode==='exec'?'exec':mode==='af'?'bgp':'config';session.context=null;return {output:'',changed:false};}
+  if(cmd==='enable'&&mode==='exec')return {output:'',changed:false};
+  if(cmd.startsWith('do ')||mode==='exec'){const out=show(lab,id,cmd.replace(/^do /,''));if(out!==null)return {output:out,changed:false};}
+  let m;let changed=false;let output='';
+  if(mode==='exec'){
+    if(cmd==='configure terminal'||cmd==='conf t'){session.mode='config';return {output:'Enter configuration commands, one per line. End with CNTL/Z or end.',changed:false};}
+    if((m=cmd.match(/^clear ip bgp (\S+) soft in$/))&&r.bgp?.neighbors[m[1]])return {output:'Educational model reapplies inbound policy automatically on configuration changes.',changed:false};
+    return fail();
+  }
+  if(mode==='config'){
+    if((m=cmd.match(/^interface (\S+)$/))){const p=normalizePort(m[1]);if(!r.interfaces[p])return fail('% Interface not present in this fixed lab topology.');session.mode='int';session.context=p;return {output:'',changed:false};}
+    if((m=cmd.match(/^router bgp (\d+)$/))&&validAs(m[1])){if(r.bgp&&r.bgp.asn!==+m[1])return fail('% Remove the existing BGP process before changing AS.');if(!r.bgp){r.bgp={asn:+m[1],routerId:r.interfaces.Loopback0.ip||'0.0.0.0',networks:[],neighbors:{}};changed=true;}session.mode='bgp';}
+    else if((m=cmd.match(/^no router bgp (\d+)$/))&&r.bgp?.asn===+m[1]){r.bgp=null;changed=true;}
+    else if((m=cmd.match(/^ip prefix-list (\S+)(?: seq (\d+))? (permit|deny) (\S+)$/))&&cidr(m[4])){const arr=r.prefixLists[m[1]]??=[];const row={seq:m[2]?+m[2]:Math.max(0,...arr.map(x=>x.seq))+5,action:m[3],prefix:cidr(m[4])};r.prefixLists[m[1]]=[...arr.filter(x=>x.seq!==row.seq),row];changed=true;}
+    else if((m=cmd.match(/^route-map (\S+) (permit|deny) (\d+)$/))){const arr=r.routeMaps[m[1]]??=[];let row=arr.find(x=>x.seq===+m[3]);if(!row){row={seq:+m[3],action:m[2]};arr.push(row);changed=true;}else if(row.action!==m[2]){row.action=m[2];changed=true;}session.mode='map';session.context={name:m[1],seq:+m[3]};}
+    else if((m=cmd.match(/^no route-map (\S+)$/))){delete r.routeMaps[m[1]];changed=true;}
+    else return fail();
+  }else if(mode==='int'){
+    const i=r.interfaces[session.context];
+    if(cmd==='shutdown'||cmd==='no shutdown'){i.up=cmd==='no shutdown';changed=true;}
+    else if((m=cmd.match(/^ip address (\S+) (\S+)$/))&&ipNumber(m[1])!==null&&maskBits(m[2])!==null){i.ip=m[1];i.bits=maskBits(m[2]);changed=true;}
+    else if(cmd==='no ip address'){i.ip=null;changed=true;}
+    else if((m=cmd.match(/^description (.+)$/))){i.description=m[1];changed=true;}
+    else return fail();
+  }else if(mode==='bgp'||mode==='af'){
+    if(!r.bgp)return fail('% BGP process missing');const b=r.bgp;
+    if((m=cmd.match(/^bgp router-id (\S+)$/))&&ipNumber(m[1])!==null){b.routerId=m[1];changed=true;}
+    else if(/^address-family ipv4(?: unicast)?$/.test(cmd)&&mode==='bgp'){session.mode='af';return {output:'',changed:false};}
+    else if(cmd==='no bgp default ipv4-unicast'||cmd==='bgp default ipv4-unicast'){b.defaultIPv4=cmd==='bgp default ipv4-unicast';changed=true;}
+    else if((m=cmd.match(/^neighbor (\S+) remote-as (\d+)$/))&&ipNumber(m[1])!==null&&validAs(m[2])){b.neighbors[m[1]]={ipv4Active:b.defaultIPv4!==false,...b.neighbors[m[1]],remoteAs:+m[2]};changed=true;}
+    else if((m=cmd.match(/^(no )?neighbor (\S+) activate$/))&&b.neighbors[m[2]]){b.neighbors[m[2]].ipv4Active=!m[1];changed=true;}
+    else if((m=cmd.match(/^(no )?neighbor (\S+) next-hop-self$/))&&b.neighbors[m[2]]){b.neighbors[m[2]].nextHopSelf=!m[1];changed=true;}
+    else if((m=cmd.match(/^(no )?neighbor (\S+) route-map (\S+) (in|out)$/))&&b.neighbors[m[2]]){const key=m[4]+'Map';if(m[1])delete b.neighbors[m[2]][key];else b.neighbors[m[2]][key]=m[3];changed=true;}
+    else if((m=cmd.match(/^no neighbor (\S+)$/))&&b.neighbors[m[1]]){delete b.neighbors[m[1]];changed=true;}
+    else if((m=cmd.match(/^(no )?network (\S+) mask (\S+)$/))&&ipNumber(m[2])!==null&&maskBits(m[3])!==null){const p=network(m[2],maskBits(m[3]));b.networks=b.networks.filter(x=>x!==p);if(!m[1])b.networks.push(p);changed=true;}
+    else return fail();
+  }else if(mode==='map'){
+    const entry=r.routeMaps[session.context.name]?.find(x=>x.seq===session.context.seq);if(!entry)return fail('% Route-map sequence not present');
+    if((m=cmd.match(/^match ip address prefix-list (\S+)$/))){entry.match=m[1];changed=true;}
+    else if((m=cmd.match(/^set local-preference (\d+)$/))&&+m[1]<=4294967295){entry.localPref=+m[1];changed=true;}
+    else if((m=cmd.match(/^set as-path prepend (\d+(?: \d+)*)$/))&&m[1].split(' ').every(validAs)){entry.prepend=m[1].split(' ').map(Number);changed=true;}
+    else if(cmd==='no set local-preference'){delete entry.localPref;changed=true;}
+    else return fail();
+  }
+  if(changed)recompute(lab);return {output,changed};
+}
+
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
+const button=(label,cls,fn)=>{const e=el('button',cls,label);e.type='button';e.addEventListener('click',fn);return e;};
+const devices=DEVICES.filter(x=>!x.host);
+const position=id=>{const n=DEVICES.find(x=>x.id===id);return {x:2+n.x*.96,y:n.y};};
+let lab=newLab(), active='P4', selectedLink=null, inspect='paths', highlighted=null, traceOn=false, traceIndex=0;
+let sessions={},logs={};
+function initSessions(){sessions={};logs={};for(const d of devices){sessions[d.id]=createSession();logs[d.id]=[{kind:'system',text:d.id+' · simulated IOS-style console\nType ? for supported syntax. Configuration affects this lab only.'}];}}
+initSessions();
+const selected=()=>lab.routers[active];
+const derived=()=>lab.derived.routers[active];
+const getTrace=()=>hostRoundTrip(lab);
+function isPair(a,b,x,y){return a===x&&b===y||a===y&&b===x;}
+function linkState(l){const status=linkStatus(lab,l);const established=lab.derived.routers[l.a.id]?.sessions.some(p=>p.link===l.id&&p.state==='Established')||lab.derived.routers[l.b.id]?.sessions.some(p=>p.link===l.id&&p.state==='Established');return {...status,established};}
+function selectRouter(id,focus=true){active=id;selectedLink=null;highlighted=null;render();if(focus)$('cliInput').focus({preventScroll:true});}
+function renderTopology(){
+ const svg=$('lines'),nodes=$('nodes'),controls=$('linkControls');svg.replaceChildren();nodes.replaceChildren();controls.replaceChildren();
+ const trace=traceOn?getTrace():null;const path=trace?.forward.path||[];
+ for(const l of LINKS){
+  const a=position(l.a.id),b=position(l.b.id),state=linkState(l);
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  for(const [k,v] of Object.entries({x1:a.x*10,y1:a.y*4.2,x2:b.x*10,y2:b.y*4.2}))line.setAttribute(k,v);
+  let c='wire '+(!state.up?'failed':state.established?'est':'');
+  if(trace&&path.some((n,i)=>i>0&&isPair(n,path[i-1],l.a.id,l.b.id))&&state.up)c+=' trace';
+  if(selectedLink===l.id||highlighted&&isPair(highlighted.from,highlighted.to,l.a.id,l.b.id))c+=' focus';
+  line.setAttribute('class',c);svg.append(line);
+  const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  const btn=button('···','link-control'+(!state.up?' down':'')+(selectedLink===l.id?' active':''),()=>{selectedLink=l.id;highlighted=null;renderTopology();renderSelection();});
+  btn.style.left=mid.x+'%';btn.style.top=mid.y+'%';btn.title=l.a.id+' '+l.a.port+' '+l.a.ip+' ↔ '+l.b.id+' '+l.b.port+' '+l.b.ip;btn.setAttribute('aria-label','Inspect link '+l.a.id+' to '+l.b.id);controls.append(btn);
+  if($('ports').checked){for(const [p,q,end] of [[a,b,l.a],[b,a,l.b]]){const port=el('span','portlabel',end.port);port.style.left=(p.x+(q.x-p.x)*.26)+'%';port.style.top=(p.y+(q.y-p.y)*.26+4)+'%';controls.append(port);}}
+ }
+ for(const d of DEVICES){
+  const p=position(d.id);const router=lab.routers[d.id];const name=button('','node'+(d.host?' host':'')+(active===d.id?' active':'')+(path.includes(d.id)?' intrace':'')+(path[traceIndex]===d.id?' current':''),()=>{if(d.host){traceOn=true;traceIndex=0;render();}else selectRouter(d.id);});
+  name.style.left=p.x+'%';name.style.top=p.y+'%';name.setAttribute('aria-label',d.host?'Trace host '+d.id:'Open '+d.id+' router console');name.title=d.host?d.id+' · '+d.ip:d.id+' · '+(router.bgp?'AS '+router.bgp.asn:'BGP not configured')+' · '+(router.interfaces.Loopback0.ip||'No loopback');name.append(el('span','node-icon',d.host?'▣':'⇄'),el('span','node-name',d.id),el('span','node-as',d.host?d.ip:(router.bgp?'AS '+router.bgp.asn:'AS '+d.asn+' plan')));
+  if(!d.host){const est=lab.derived.routers[d.id].sessions.some(p=>p.state==='Established');name.append(el('span','node-badge'+(est?' good':'')));}
+  nodes.append(name);
+ }
+}
+function renderSelection(){
+ const wrap=$('selectionInfo'),actions=$('selectionActions');wrap.replaceChildren();actions.replaceChildren();
+ if(selectedLink){const l=LINKS.find(x=>x.id===selectedLink),state=linkState(l);wrap.append(el('strong',state.up?'goodtext':'badtext',l.a.id+' '+l.a.port+' ↔ '+l.b.id+' '+l.b.port+' · '+state.reason),el('small','',l.a.ip+'/'+l.bits+' ↔ '+l.b.ip+'/'+l.bits));const b=button(lab.linkDown[l.id]?'Restore cable':'Disconnect cable','secondary compact '+(lab.linkDown[l.id]?'':'danger'),()=>{toggleLink(lab,l.id);traceIndex=0;render();});actions.append(b);
+ }else{const n=selected();const d=derived();wrap.append(el('strong','',active+' · '+(n.bgp?'AS '+n.bgp.asn:'BGP not configured')),el('small','',(n.interfaces.Loopback0.ip||'No IP')+' · '+d.sessions.filter(x=>x.state==='Established').length+'/'+d.sessions.length+' BGP sessions established · Click any router to open its CLI'));actions.append(button('Focus CLI','secondary compact',()=>$('cliInput').focus()));}
+}
+function renderTrace(){
+ const panel=$('tracebox');panel.hidden=!traceOn;if(!traceOn)return;
+ const t=getTrace();const path=t.forward.path;traceIndex=Math.min(traceIndex,Math.max(0,path.length-1));
+ $('traceStatus').textContent=t.ok?'Round trip reachable':t.forward.ok?'Forward path reachable, reply unavailable':'Forwarding failed';
+ $('traceStatus').className=t.ok?'goodtext':'badtext';const paths=$('traceSteps');paths.replaceChildren();
+ path.forEach((n,i)=>{if(i)paths.append(el('span','subtle','→'));paths.append(button(n,'trace-hop'+(i===traceIndex?' active':''),()=>{traceIndex=i;renderTrace();renderTopology();}));});
+ const hop=path[traceIndex];$('traceDetail').textContent=path.length?'Hop '+(traceIndex+1)+' of '+path.length+': '+hop+(traceIndex===path.length-1?' · '+t.forward.reason:' → '+path[traceIndex+1]):t.forward.reason;
+ $('traceReturn').textContent='Return: '+t.reverse.path.join(' → ')+' · '+t.reverse.reason;
+ $('prevHop').disabled=traceIndex===0;$('nextHop').disabled=traceIndex>=path.length-1;
+}
+function renderConsole(){
+ const tabs=$('deviceTabs');tabs.replaceChildren();for(const d of devices){const b=button(d.id,'device-tab'+(active===d.id?' active':''),()=>selectRouter(d.id));b.setAttribute('aria-pressed',active===d.id);tabs.append(b);}
+ $('consoleSubtitle').textContent='Router '+active+' · '+(selected().bgp?'AS '+selected().bgp.asn:'BGP disabled');
+ $('consoleStatus').textContent=active+' · '+sessions[active].mode.toUpperCase();
+ const console=$('consoleLog');console.replaceChildren();for(const line of logs[active])console.append(el('p','console-entry '+line.kind,line.text));
+ $('prompt').textContent=prompt(active,sessions[active]);console.scrollTop=console.scrollHeight;
+ const quick=$('quickCommands');quick.replaceChildren();
+ const mode=sessions[active].mode;let cmds=mode==='exec'?['show ip bgp','show ip bgp summary','show ip interface brief','show ip route','show running-config','configure terminal']:['?','do show ip bgp','do show ip bgp summary','exit','end'];
+ for(const c of cmds)quick.append(button(c,'cmdchip',()=>{run(c);$('cliInput').focus();}));
+}
+const tabs=[['paths','BGP paths'],['neighbors','Neighbours'],['rib','IP routing table'],['interfaces','Interfaces'],['received','Received routes'],['advertised','Advertisements'],['config','Running config']];
+function table(headers,rows){const outer=el('div','table-scroll'),t=el('table'),head=el('thead'),tr=el('tr');headers.forEach(s=>tr.append(el('th','',s)));head.append(tr);t.append(head);const body=el('tbody');for(const r of rows){const rr=el('tr',r.cls||'');for(const v of r.cells)rr.append(el('td','',v===undefined?'—':String(v)));body.append(rr);}t.append(body);outer.append(t);return outer;}
+function empty(s){return el('p','empty',s);}
+function renderInspector(){
+ const d=derived(),r=selected(),wrap=$('inspectorContent'),tabbar=$('inspectorTabs');wrap.replaceChildren();tabbar.replaceChildren();
+ $('inspectorTitle').textContent=active+' · Protocol inspector';$('inspectorAs').textContent=r.bgp?'AS '+r.bgp.asn:'BGP not configured';
+ for(const [id,label] of tabs){const b=button(label,id===inspect?'active':'',()=>{inspect=id;renderInspector();});b.setAttribute('role','tab');b.setAttribute('aria-selected',inspect===id);tabbar.append(b);}
+ if(inspect==='paths'){
+  const summary=el('div','routes-summary');
+  const sessions=d.sessions.filter(p=>p.state==='Established').length;for(const [label,n] of [['Established',sessions+'/'+d.sessions.length],['Best prefixes',Object.keys(d.best).length],['Accepted paths',Object.values(d.candidates).flat().filter(r=>r.eligible).length]]){const m=el('div','metric');m.append(el('span','',label),el('strong','',String(n)));summary.append(m);}wrap.append(summary);
+  const rows=Object.entries(d.candidates).flatMap(([p,xs])=>xs.map(x=>{const best=d.best[p]&&d.best[p].peer===x.peer&&d.best[p].origin===x.origin&&d.best[p].nextHop===x.nextHop&&d.best[p].localPref===x.localPref;return {cls:best?'best':!x.eligible?'bad':'',cells:[p,x.nextHop,x.asPath.join(' ')||'local',x.localPref,best?'★ Best':x.eligible?'Available':x.rejection]};}));
+  wrap.append(rows.length?table(['Prefix','Next hop','AS_PATH','Local pref','Status'],rows):empty('No BGP paths. Establish a session and originate a connected prefix.'));
+  if(d.best[PREFIX]){const p=el('p','table-note');p.append(el('strong','',PREFIX+' — '+d.best[PREFIX].why),document.createTextNode(' · selected next hop '+d.best[PREFIX].nextHop));wrap.append(p);}if(!lab.derived.stable)wrap.append(el('p','badtext','Convergence iteration limit reached.'));
+ }else if(inspect==='neighbors'){
+  const rows=d.sessions.map(x=>({cls:x.state==='Established'?'best':'bad',cells:[x.ip,x.remote||'—',x.asn,x.kind,x.state,x.reason]}));wrap.append(rows.length?table(['Neighbour','Device','Remote AS','Type','State','Reason'],rows):empty('No neighbours configured. Use router bgp and neighbor remote-as.'));
+  wrap.append(el('p','table-note','Session negotiation is evaluated from mutual configuration, directly connected addressing and link state. Timers are simplified.'));
+ }else if(inspect==='rib'){
+  const rows=routingTable(lab,active).map(x=>({cells:[x.protocol,x.prefix,x.nextHop,x.port]}));wrap.append(rows.length?table(['Code','Destination','Next hop','Interface'],rows):empty('No connected or BGP routes.'));wrap.append(el('p','table-note','C = connected; B = selected BGP route. Directly connected routes take precedence.'));
+ }else if(inspect==='interfaces'){
+  const rows=Object.entries(r.interfaces).map(([p,i])=>({cls:i.up?'':'bad',cells:[p,i.ip?i.ip+'/'+i.bits:'unassigned',i.up?'Enabled':'Shutdown',i.description||'—']}));wrap.append(table(['Interface','Address','Admin','Description'],rows));wrap.append(el('p','table-note','Use interface Gi0/x, ip address, shutdown and no shutdown in the CLI.'));
+ }else if(inspect==='received'||inspect==='advertised'){
+  const receive=inspect==='received';const rows=(receive?d.received:d.advertised).map(x=>({cls:receive&&!x.accepted?'bad':'',cells:[x.prefix,receive?x.from:x.to,x.nextHop,x.asPath.join(' ')||'local',receive?(x.accepted?'Accepted':x.rejection):'Advertised']}));wrap.append(rows.length?table(['Prefix',receive?'From':'To','Next hop','AS_PATH',receive?'Import result':'Export'],rows):empty('No routes in this view.'));
+ }else wrap.append(el('pre','config-pre',runningConfig(r)));
+}
+function renderEvents(){
+ const wrap=$('events');wrap.replaceChildren();const filter=$('eventFilter').value;
+ const matches=e=>filter==='all'||filter==='control'&&['TCP','OPEN','KEEPALIVE','UPDATE','REPLACE','WITHDRAW'].includes(e.type)||filter==='best'&&e.type==='BEST'||filter==='link'&&['LINK DOWN','LINK UP','DOWN','WARN'].includes(e.type);
+ const events=lab.events.filter(matches).slice().reverse();
+ for(const e of events){const row=button('','event-row'+(highlighted?.seq===e.seq?' active':''),()=>{highlighted=e;selectedLink=null;renderEvents();renderTopology();});row.append(el('span','event-type '+e.type.toLowerCase().replace(' ','-'),e.type));const copy=el('div','event-copy');copy.append(el('strong','',e.from+(e.from===e.to?' · local':' → '+e.to)),el('span','',e.detail));row.append(copy);wrap.append(row);}
+ if(!events.length)wrap.append(empty('No matching events.'));
+ const detail=$('eventDetail');detail.replaceChildren();if(highlighted){detail.append(el('strong','',highlighted.type+' · '+highlighted.from+' → '+highlighted.to),el('p','',highlighted.detail));}else{detail.append(el('strong','','Inspect a control-plane event'),el('p','','Select an event to highlight its link in the topology. Event ordering represents convergence snapshots, not packet capture timestamps.'));}
+}
+function render(){renderTopology();renderSelection();renderTrace();renderConsole();renderInspector();renderEvents();}
+function run(raw){
+ const s=sessions[active];const lines=String(raw).split(/\r?\n/);let changed=false;
+ for(let line of lines){line=line.trim();if(!line||line.startsWith('!'))continue; // permit pasted configs
+  logs[active].push({kind:'command',text:prompt(active,s)+' '+line});s.history.push(line);s.cursor=s.history.length;
+  const result=execute(lab,active,s,line);if(result.output)logs[active].push({kind:result.output.startsWith('%')?'error':'output',text:result.output});changed||=result.changed;
+ }
+ if(logs[active].length>250)logs[active]=logs[active].slice(-250);
+ $('cliInput').value='';if(changed){traceIndex=0;render();}else renderConsole();
+}
+$('cliForm').addEventListener('submit',e=>{e.preventDefault();run($('cliInput').value);$('cliInput').focus();});
+$('cliInput').addEventListener('keydown',e=>{const s=sessions[active];if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();s.cursor=Math.max(0,Math.min(s.history.length,s.cursor+(e.key==='ArrowUp'?-1:1)));e.target.value=s.history[s.cursor]||'';}if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();run('end');}if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();logs[active]=[];renderConsole();}});
+$('cliInput').addEventListener('paste',e=>{const text=e.clipboardData?.getData('text')||'';if(/[\r\n]/.test(text)){e.preventDefault();run(text);}});
+$('clearConsole').onclick=()=>{logs[active]=[];renderConsole();};
+$('ports').onchange=renderTopology;
+$('traceBtn').onclick=()=>{traceOn=true;traceIndex=0;renderTopology();renderTrace();};
+$('prevHop').onclick=()=>{traceIndex=Math.max(0,traceIndex-1);renderTopology();renderTrace();};
+$('nextHop').onclick=()=>{traceIndex=Math.min(getTrace().forward.path.length-1,traceIndex+1);renderTopology();renderTrace();};
+$('closeTrace').onclick=()=>{traceOn=false;renderTopology();renderTrace();};
+$('eventFilter').onchange=()=>{highlighted=null;renderEvents();renderTopology();};
+function reset(mode){lab=newLab(mode);initSessions();active='P4';inspect='paths';selectedLink=null;highlighted=null;traceOn=false;traceIndex=0;render();}
+$('reset').onclick=()=>reset($('mode').value);$('mode').onchange=()=>reset($('mode').value);
+$('openExercise').onclick=()=>{selectRouter('P4');$('terminal').scrollIntoView({block:'nearest'});};
+$('copyExercise').onclick=async()=>{try{await navigator.clipboard.writeText($('exerciseCommands').textContent);$('copyExercise').textContent='Copied';setTimeout(()=>$('copyExercise').textContent='Copy',1300);}catch{$('copyExercise').textContent='Select text to copy';}};
+$('exportConfig').onclick=()=>{const blob=new Blob([runningConfig(selected())+'\n'],{type:'text/plain'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=active+'-simulated-config.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+render();
+
+})();
+</script></body></html>
