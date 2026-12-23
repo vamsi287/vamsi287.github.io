@@ -1,4 +1,233 @@
 {
   "schemaVersion": 1,
-  "editions": []
+  "editions": [
+    {
+      "date": "2026-12-25",
+      "title": "Routing policy, L3 multihoming and network resilience",
+      "summary": "Early Friday edition: research coverage 17–23 December 2026, checked on 23 December UTC. Five meaningful updates cover EVPN, Segment Routing, energy-aware network management, the 6G evaluation framework and Cisco VPN security maintenance. A policy-selection deep dive and isolated four-router BGP lab connect the research to practical engineering.",
+      "sections": [
+        {
+          "category": "Industry update",
+          "title": "22 December — EVPN multihoming for routed services",
+          "body": [
+            "The IETF BESS working group issued revision 03 of its Layer 3 multihoming proposal. It is an active Internet-Draft with an intended Standards Track outcome, not an RFC or a product release.",
+            "The proposal uses an EVPN Ethernet Segment link aggregation group for a customer-facing routed service that is attached to two provider-edge routers. It aims to coordinate neighbour and multicast information across both PEs so redundant links can be used without relying on an extended Layer 2 service or a vendor-specific inter-chassis protocol.",
+            "This matters for resilient data centre and service-provider handoffs: a routed customer edge could retain a consistent service model during an uplink or PE failure. Before designing around it, check the latest draft, equipment support and interoperability, and test both normal forwarding and failure recovery."
+          ],
+          "sources": [
+            {
+              "label": "IETF BESS — EVPN multi-homing support for L3 services, draft-ietf-bess-evpn-l3mh-proto-03 (22 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-bess-evpn-l3mh-proto/03/"
+            },
+            {
+              "label": "RFC Editor — RFC 7432, BGP MPLS-Based Ethernet VPN",
+              "url": "https://www.rfc-editor.org/info/rfc7432/"
+            }
+          ]
+        },
+        {
+          "category": "Industry update",
+          "title": "21 December — BGP SR Policy metric signalling",
+          "body": [
+            "Revision 06 of the IETF IDR working group's BGP SR Policy metric proposal is available as an Internet-Draft. It proposes an additional metric field within the BGP encoding for a segment list.",
+            "A headend resolving two BGP next hops through different SR Policies needs comparable information about the transport paths. This extension would allow a headend to receive segment-list metrics along with the policy and use a locally selected metric when appropriate for BGP best-path tie-breaking. The draft describes a conservative worst-case metric across valid lists in the active candidate path.",
+            "The engineering benefit is a better relationship between service-route choice and policy-aware transport cost. RFC 9256 describes the established policy architecture and RFC 9830 describes BGP distribution of SR Policies; revision 06 is proposed additional functionality, not an assumption to make about deployed implementations."
+          ],
+          "sources": [
+            {
+              "label": "IETF IDR — BGP SR Policy Extensions for Metric, draft-ietf-idr-sr-policy-metric-06 (21 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-idr-sr-policy-metric/06/"
+            },
+            {
+              "label": "RFC Editor — RFC 9256, Segment Routing Policy Architecture",
+              "url": "https://www.rfc-editor.org/info/rfc9256/"
+            },
+            {
+              "label": "RFC Editor — RFC 9830, Advertising Segment Routing Policies in BGP",
+              "url": "https://www.rfc-editor.org/info/rfc9830/"
+            }
+          ]
+        },
+        {
+          "category": "Industry update",
+          "title": "18 December — Discovering network equipment power capabilities with YANG",
+          "body": [
+            "The IETF GREEN working group issued revision 01 of its power-state capability model, dated 18 December and listed as updated on 21 December. It remains an active Internet-Draft.",
+            "An automation system needs to understand the operating modes hardware supports before it decides whether reducing power is viable. The proposed model exposes component-level capability information such as supported states, expected or maximum power consumption, transition delays and power-cap limits. Capability discovery is different from measuring live consumption.",
+            "For campus and data centre automation this could help a controller assess whether a lower-power state fits service objectives, particularly the time needed to restore capacity. It does not guarantee a vendor implementation or any particular energy saving. Start with read-only capability discovery and measured availability requirements rather than automated power changes."
+          ],
+          "sources": [
+            {
+              "label": "IETF GREEN — A YANG Data Model for Power State Capability Discovery, draft-ietf-green-capability-discovery-01 (18 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-green-capability-discovery/01/"
+            }
+          ]
+        },
+        {
+          "category": "Industry update",
+          "title": "18 December — ITU sets the next stage of 6G evaluation",
+          "body": [
+            "ITU published an update on three technical reports for IMT-2030 on 18 December, following their approval on 30 November. Report M.2576 covers minimum technical performance requirements; M.2577 describes how candidate radio technologies will be evaluated; and M.2578 covers submission requirements.",
+            "These reports establish a framework for evaluating future radio interfaces, including new sensing and AI-related scenarios. They are not final 6G radio specifications or evidence of a commercial launch. The official timeline places candidate submissions from February 2027.",
+            "Network engineers can use the emerging requirements to examine future transport capacity, timing, latency and edge-compute dependencies. Treat them as planning inputs, not as immediate procurement requirements."
+          ],
+          "sources": [
+            {
+              "label": "ITU — IMT-2030 framework: Rapid progress towards 6G (18 December 2026)",
+              "url": "https://www.itu.int/hub/2026/12/imt-2030-framework-rapid-progress-towards-6g/"
+            }
+          ]
+        },
+        {
+          "category": "Security advisory",
+          "title": "17 December — Cisco ASA and FTD remote-access VPN remediation",
+          "body": [
+            "Cisco PSIRT updated its high-severity SSL VPN advisory on 17 December. The advisory lists CVE-2026-131525, CVE-2026-131526, CVE-2026-131527 and CVE-2026-131529, with a published CVSS base score of 7.4. Affected software can permit unauthorised VPN access. Fixed software is available; Cisco lists no workaround.",
+            "Related context outside this week's research window: Cisco published a separate critical VPN web-server advisory, CVE-2026-131524, on 16 December, with a CVSS base score of 10.0. It is included here because engineers reviewing the same firewall estate should check both advisories, not because it is a new development in the window.",
+            "For remediation, inventory the affected ASA and FTD software versions and applicable features, compare them with the fixed-release information in both Cisco advisories, choose a supported release that addresses all applicable issues, and perform a controlled upgrade with recovery planning and post-change VPN checks. Review authentication and firewall logs for unusual activity and follow your organisation's incident-response process if required. This briefing does not assert active exploitation."
+          ],
+          "sources": [
+            {
+              "label": "Cisco PSIRT — ASA and FTD SSL VPN vulnerabilities (updated 17 December 2026)",
+              "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x"
+            },
+            {
+              "label": "Cisco PSIRT — ASA and FTD VPN web server remote code execution (16 December 2026; related context)",
+              "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
+            }
+          ]
+        },
+        {
+          "category": "Technical deep dive",
+          "title": "Separate the BGP service route from the Segment Routing transport policy",
+          "body": [
+            "A BGP service route describes reachability to a destination and supplies a next hop. Separately, the transport network resolves that next hop. Under Segment Routing, a headend can steer packets along an ordered set of segments rather than simply relying on the ordinary shortest-path forwarding decision.",
+            "RFC 9256 describes SR Policies as candidate paths containing segment lists. Candidate-path preference determines which valid candidate path is active within a policy, while RFC 9830 enables BGP signalling of those candidate paths. BGP LOCAL_PREF is a different attribute: it represents route preference inside an AS. A numerically higher local preference takes priority over a later transport-metric tie-break.",
+            "Consider an illustrative ingress PE with two otherwise equally preferred BGP service routes to a test prefix. One resolves to an SR Policy toward PE-A with metric 20; the other resolves to a policy toward PE-B with metric 35. If the configured best-path procedure reaches a lower-is-better transport-metric comparison, PE-A would be preferred. The new IDR draft proposes carrying the information needed for this decision. The numbers are fictional, and the draft must not be treated as an implemented interoperability guarantee.",
+            "When troubleshooting a real design in an approved lab, examine three things separately: the selected BGP route, next-hop resolution to a valid SR Policy, and the actual forwarding segment list. This avoids mistaking a service-policy preference for a transport constraint or a forwarding failure."
+          ],
+          "sources": [
+            {
+              "label": "RFC Editor — RFC 4271, A Border Gateway Protocol 4",
+              "url": "https://www.rfc-editor.org/rfc/rfc4271.html"
+            },
+            {
+              "label": "RFC Editor — RFC 9256, Segment Routing Policy Architecture",
+              "url": "https://www.rfc-editor.org/info/rfc9256/"
+            },
+            {
+              "label": "RFC Editor — RFC 9830, Advertising Segment Routing Policies in BGP",
+              "url": "https://www.rfc-editor.org/info/rfc9830/"
+            },
+            {
+              "label": "IETF IDR — BGP SR Policy Extensions for Metric, draft-ietf-idr-sr-policy-metric-06 (21 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-idr-sr-policy-metric/06/"
+            }
+          ]
+        },
+        {
+          "category": "Hands-on lab",
+          "title": "Four-router eBGP diamond: route preference and failover",
+          "body": [
+            "Goal: demonstrate the established BGP LOCAL_PREF decision and backup-path convergence before progressing to SR Policy metrics. This lab does not implement the new metric draft. It uses an isolated virtual topology, documentation IP addresses and private AS numbers. Example syntax is for Cisco IOS XE 17.x routers; interface names and some display commands may differ by image. These configurations have been prepared for study, not executed or validated on equipment.",
+            "Topology: R1 (AS 65001) connects to R2/P1 (AS 65002) and R3/P2 (AS 65003). Both connect to destination R4 (AS 65004). R1 prefers the R2 path for 203.0.113.0/24. Router IDs are the Loopback0 addresses: R1 198.51.100.1/32, R2 198.51.100.2/32, R3 198.51.100.3/32, R4 198.51.100.4/32. R4 Loopback1 is 203.0.113.1/24. R1 advertises its Loopback0 to provide return reachability for the source ping.",
+            "Point-to-point links: R1 Gi0/0 192.0.2.1/30 to R2 Gi0/0 192.0.2.2/30; R1 Gi0/1 192.0.2.5/30 to R3 Gi0/0 192.0.2.6/30; R2 Gi0/1 192.0.2.9/30 to R4 Gi0/0 192.0.2.10/30; R3 Gi0/1 192.0.2.13/30 to R4 Gi0/1 192.0.2.14/30."
+          ],
+          "steps": [
+            "Create the four routers in an isolated virtual lab and connect the interfaces as listed. Do not attach devices to a production or public network.",
+            "Apply each corresponding router configuration on a clean lab instance; allow the directly connected eBGP sessions to establish.",
+            "On R1, inspect both received paths for the destination, the installed routing-table entry and a test ping sourced from Loopback0. On R4, confirm the return route.",
+            "Simulate loss of the preferred R1–R2 link by shutting down only R1's lab GigabitEthernet0/0. Repeat the checks once BGP converges; record any transient packet loss.",
+            "Restore that lab interface, wait for BGP to converge again and record the selected path. Compare the BGP attributes before, during and after the outage."
+          ],
+          "commands": [
+            {
+              "label": "Cisco IOS XE 17.x — R1 initial isolated-lab configuration",
+              "code": "configure terminal\nhostname R1\ninterface Loopback0\n ip address 198.51.100.1 255.255.255.255\n exit\ninterface GigabitEthernet0/0\n description TO_R2\n ip address 192.0.2.1 255.255.255.252\n no shutdown\n exit\ninterface GigabitEthernet0/1\n description TO_R3\n ip address 192.0.2.5 255.255.255.252\n no shutdown\n exit\nip prefix-list LAB-DEST seq 5 permit 203.0.113.0/24\nroute-map PREFER-P1 permit 10\n match ip address prefix-list LAB-DEST\n set local-preference 200\n exit\nroute-map PREFER-P1 permit 20\n exit\nrouter bgp 65001\n bgp router-id 198.51.100.1\n neighbor 192.0.2.2 remote-as 65002\n neighbor 192.0.2.6 remote-as 65003\n address-family ipv4 unicast\n  neighbor 192.0.2.2 activate\n  neighbor 192.0.2.6 activate\n  network 198.51.100.1 mask 255.255.255.255\n  neighbor 192.0.2.2 route-map PREFER-P1 in\n exit-address-family\nend"
+            },
+            {
+              "label": "Cisco IOS XE 17.x — R2 initial isolated-lab configuration",
+              "code": "configure terminal\nhostname R2\ninterface Loopback0\n ip address 198.51.100.2 255.255.255.255\n exit\ninterface GigabitEthernet0/0\n description TO_R1\n ip address 192.0.2.2 255.255.255.252\n no shutdown\n exit\ninterface GigabitEthernet0/1\n description TO_R4\n ip address 192.0.2.9 255.255.255.252\n no shutdown\n exit\nrouter bgp 65002\n bgp router-id 198.51.100.2\n neighbor 192.0.2.1 remote-as 65001\n neighbor 192.0.2.10 remote-as 65004\n address-family ipv4 unicast\n  neighbor 192.0.2.1 activate\n  neighbor 192.0.2.10 activate\n exit-address-family\nend"
+            },
+            {
+              "label": "Cisco IOS XE 17.x — R3 initial isolated-lab configuration",
+              "code": "configure terminal\nhostname R3\ninterface Loopback0\n ip address 198.51.100.3 255.255.255.255\n exit\ninterface GigabitEthernet0/0\n description TO_R1\n ip address 192.0.2.6 255.255.255.252\n no shutdown\n exit\ninterface GigabitEthernet0/1\n description TO_R4\n ip address 192.0.2.13 255.255.255.252\n no shutdown\n exit\nrouter bgp 65003\n bgp router-id 198.51.100.3\n neighbor 192.0.2.5 remote-as 65001\n neighbor 192.0.2.14 remote-as 65004\n address-family ipv4 unicast\n  neighbor 192.0.2.5 activate\n  neighbor 192.0.2.14 activate\n exit-address-family\nend"
+            },
+            {
+              "label": "Cisco IOS XE 17.x — R4 initial isolated-lab configuration",
+              "code": "configure terminal\nhostname R4\ninterface Loopback0\n ip address 198.51.100.4 255.255.255.255\n exit\ninterface Loopback1\n description LAB_DESTINATION\n ip address 203.0.113.1 255.255.255.0\n exit\ninterface GigabitEthernet0/0\n description TO_R2\n ip address 192.0.2.10 255.255.255.252\n no shutdown\n exit\ninterface GigabitEthernet0/1\n description TO_R3\n ip address 192.0.2.14 255.255.255.252\n no shutdown\n exit\nrouter bgp 65004\n bgp router-id 198.51.100.4\n neighbor 192.0.2.9 remote-as 65002\n neighbor 192.0.2.13 remote-as 65003\n address-family ipv4 unicast\n  neighbor 192.0.2.9 activate\n  neighbor 192.0.2.13 activate\n  network 203.0.113.0 mask 255.255.255.0\n exit-address-family\nend"
+            },
+            {
+              "label": "Cisco IOS XE — R1 verification (before, during and after simulated failure)",
+              "code": "show ip bgp summary\nshow ip bgp 203.0.113.0\nshow ip route 203.0.113.0\nshow ip cef 203.0.113.1\nping 203.0.113.1 source Loopback0"
+            },
+            {
+              "label": "Cisco IOS XE — R4 return route verification",
+              "code": "show ip bgp 198.51.100.1\nshow ip route 198.51.100.1"
+            },
+            {
+              "label": "Cisco IOS XE — R1 isolated-lab primary-link failure",
+              "code": "configure terminal\ninterface GigabitEthernet0/0\n shutdown\nend"
+            },
+            {
+              "label": "Cisco IOS XE — R1 isolated-lab primary-link restoration",
+              "code": "configure terminal\ninterface GigabitEthernet0/0\n no shutdown\nend"
+            }
+          ],
+          "verification": [
+            "Expected baseline: R1 has established sessions with both R2 and R3; R4 has established sessions with both transit routers.",
+            "Expected at R1: two candidate paths for 203.0.113.0/24, via AS paths 65002 65004 and 65003 65004. The inbound route-map sets LOCAL_PREF to 200 for the path via R2, so the routing table uses next hop 192.0.2.2. The other path has the normal default preference (100 on IOS XE; some displays omit it for externally learned routes).",
+            "After simulated primary-link failure and convergence: expect R2's path to be withdrawn from R1, the remaining route via 192.0.2.6 to become best, and sourced ping reachability to recover if the return path is also available. Zero packet loss is not assumed.",
+            "After restoration and convergence: expect the path via R2 to regain selection. These are predicted observations, not measured test results."
+          ],
+          "sources": [
+            {
+              "label": "RFC Editor — RFC 4271, A Border Gateway Protocol 4",
+              "url": "https://www.rfc-editor.org/rfc/rfc4271.html"
+            },
+            {
+              "label": "Cisco — IP Routing Configuration Guide, IOS XE 17.x (BGP)",
+              "url": "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing.pdf#page=994"
+            }
+          ]
+        },
+        {
+          "category": "Learning next steps",
+          "title": "What to practise and read next",
+          "body": [
+            "1. Run the BGP diamond lab and save the before-and-after best-path and routing-table output. Explain why the selected path changes and which BGP attributes influenced the result.",
+            "2. Read the EVPN Ethernet Segment discovery and fast-convergence material in RFC 7432, then compare it with the routed-service multihoming draft. Sketch a dual-homed CE and record what the two PEs must coordinate.",
+            "3. Read RFC 9256 and RFC 9830, then examine the new SR Policy metric draft. Draw separate service-route and transport-policy tables with fictional next hops and costs; identify which parts are standardised and which are proposed.",
+            "4. Explore the power-state capability YANG draft as a read-only modelling exercise. Identify supported modes and transition constraints; compare the Cisco advisory's affected and fixed-release tables as a separate remediation exercise."
+          ],
+          "sources": [
+            {
+              "label": "RFC Editor — RFC 7432, BGP MPLS-Based Ethernet VPN",
+              "url": "https://www.rfc-editor.org/info/rfc7432/"
+            },
+            {
+              "label": "RFC Editor — RFC 9256, Segment Routing Policy Architecture",
+              "url": "https://www.rfc-editor.org/info/rfc9256/"
+            },
+            {
+              "label": "RFC Editor — RFC 9830, Advertising Segment Routing Policies in BGP",
+              "url": "https://www.rfc-editor.org/info/rfc9830/"
+            },
+            {
+              "label": "IETF IDR — BGP SR Policy Extensions for Metric, draft-ietf-idr-sr-policy-metric-06 (21 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-idr-sr-policy-metric/06/"
+            },
+            {
+              "label": "IETF GREEN — A YANG Data Model for Power State Capability Discovery, draft-ietf-green-capability-discovery-01 (18 December 2026)",
+              "url": "https://datatracker.ietf.org/doc/draft-ietf-green-capability-discovery/01/"
+            },
+            {
+              "label": "Cisco PSIRT — ASA and FTD SSL VPN vulnerabilities (updated 17 December 2026)",
+              "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
